@@ -2,1184 +2,501 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MIクエスト</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>チェンジトーク・マウンテン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;background:#000;color:#fff;font-family:'DotGothic16',monospace;-webkit-tap-highlight-color:transparent}
-  #app{max-width:480px;margin:0 auto;padding:8px}
-  .win{border:3px solid #fff;border-radius:6px;background:#000;padding:10px 12px;margin-top:8px;box-shadow:0 0 0 2px #000,0 0 0 4px #555}
-  #status{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 10px;gap:6px}
-  #stg{color:#ffd84a}
-  #hearts{color:#ff7aa8;letter-spacing:1px}
-  #talk .ct{color:#7cf27c}#talk .st{color:#ffb35c}
-  #stage{position:relative;margin-top:8px;border:3px solid #fff;border-radius:6px;overflow:hidden;line-height:0}
-  #cv{width:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-  #flash{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:20px;line-height:1.3;opacity:0;transition:opacity .3s,transform 1.2s;pointer-events:none;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
-  #flash.on{opacity:1;transform:translateY(-26px)}
-  #msg{min-height:124px;position:relative;font-size:17px;line-height:1.65;cursor:pointer}
-  #name{color:#ffd84a;font-size:15px;min-height:1em}
-  #cursor{position:absolute;right:12px;bottom:6px;display:none;animation:blink .8s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  #cmd{min-height:60px}
-  .list{display:flex;flex-direction:column}
-  .btn{background:none;border:none;color:#fff;font:inherit;font-size:16px;text-align:left;padding:9px 6px 9px 26px;position:relative;cursor:pointer;line-height:1.5}
-  .btn::before{content:'';position:absolute;left:4px;top:9px}
-  .btn:hover::before,.btn:focus-visible::before,.btn:active::before{content:'▶'}
-  .btn:focus{outline:none}
-  .btn.back{color:#9ad0ff}
-  .btn:disabled{color:#555;cursor:default}
-  .btn:disabled::before{content:''!important}
-  .num{color:#ffd84a}
-  .hint{font-size:13px;color:#aaa;padding:2px 6px 6px}
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;overflow-y:auto;z-index:10;padding:12px}
-  .overlay.show{display:block}
-  .overlay .win{max-width:460px;margin:12px auto}
-  h1{font-size:30px;line-height:1.35;text-align:center;margin:16px 0 4px;color:#ffd84a;text-shadow:3px 3px 0 #a33}
-  h2{font-size:19px;margin:6px 0 10px;color:#ffd84a}
-  h3{font-size:16px;margin:16px 0 6px;color:#9ad0ff}
-  .sub{text-align:center;font-size:15px;color:#ccc;line-height:1.6}
-  .note{font-size:14px;line-height:1.75;color:#ddd}
-  .sel{display:block;width:100%;background:none;border:2px solid #555;border-radius:6px;color:#fff;font:inherit;text-align:left;padding:10px 12px;margin:8px 0;cursor:pointer}
-  .sel:hover,.sel:focus-visible{border-color:#ffd84a;outline:none}
-  .sel:disabled{color:#555;cursor:default;border-color:#333}
-  .sel .t{font-size:17px}
-  .sel .d{font-size:13px;color:#aaa;line-height:1.5;margin-top:2px}
-  .sel .s{color:#ffd84a;font-size:13px}
-  .sel .badge{float:right;font-size:13px;color:#7cf27c}
-  .endkind{text-align:center;font-size:18px;color:#ccc;margin-top:6px}
-  .endname{text-align:center;font-size:26px;color:#ffd84a;text-shadow:3px 3px 0 #a33;margin:4px 0 10px}
-  .met{display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-bottom:1px dashed #333}
-  .met small{color:#aaa}
-  .log{font-size:14px;line-height:1.55;padding:7px 0;border-bottom:1px dashed #333}
-  .log .who{color:#aaa}
-  .box{border:2px solid;border-radius:6px;padding:10px 12px;margin:12px 0}.box p{margin:4px 0 0;font-size:15px;line-height:1.75}.box .bh{font-size:15px}
-  .box.good{border-color:#7cf27c}.box.good .bh{color:#7cf27c}.box.tip{border-color:#ffd84a}.box.tip .bh{color:#ffd84a}
-  .lnote{font-size:13px;color:#ffe9a8;margin-top:4px;padding-left:8px;border-left:2px solid #665a2a}
-  .sel .f{font-size:13px;color:#9ad0ff;margin-top:2px}
-  .tag{display:inline-block;font-size:12px;padding:0 5px;border:1px solid;border-radius:3px;margin-right:4px}
-  .g{color:#7cf27c;border-color:#7cf27c}.y{color:#ffd84a;border-color:#ffd84a}.r{color:#ff6b6b;border-color:#ff6b6b}
-  .rct{color:#7cf27c}.rst{color:#ffb35c}.rdis{color:#ff6b6b}.rneu{color:#aaa}
-  .gal{font-size:14px;line-height:1.8}
-  .gal .lock{color:#555}
-  .disclaimer{font-size:12px;color:#888;line-height:1.6;margin-top:12px}
-  .card{text-align:center;padding:30px 0}
-  .card .no{font-size:16px;color:#aaa}.card .tt{font-size:30px;color:#ffd84a;margin:6px 0}.card .st{color:#ffd84a}
-  .memo{color:#9ad0ff}
-  .memo-btn{color:#d8ecff}
-  .box{border:2px solid;border-radius:6px;padding:10px 12px;margin:12px 0}.box p{margin:4px 0 0;font-size:15px;line-height:1.75}.box .bh{font-size:15px}
-  .box.good{border-color:#7cf27c}.box.good .bh{color:#7cf27c}.box.tip{border-color:#ffd84a}.box.tip .bh{color:#ffd84a}
-  #endcv,#titlecv{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #fff;border-radius:6px;margin:6px 0 10px}
-  .menu{margin:18px auto 4px;max-width:260px}.menu .btn{font-size:19px}
-  .howto{font-size:14px;line-height:1.75;color:#ddd}.howto p{margin:4px 0}.howto ul{margin:4px 0;padding-left:18px}.howto li{margin:3px 0}.howto b{color:#fff;font-weight:normal;border-bottom:1px solid #666}
-  .stlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-  .strow{display:flex;gap:8px;align-items:stretch}
-  .stgo{flex:1;display:flex;justify-content:space-between;align-items:center;background:none;border:2px solid #fff;border-radius:6px;color:#fff;font:inherit;padding:12px 14px;cursor:pointer}
-  .stgo:hover,.stgo:focus-visible{border-color:#ffd84a;outline:none}
-  .stgo .no{font-size:15px;color:#aaa}.stgo .th{font-size:20px;color:#ffd84a}
-  .strow.locked .stgo{border-color:#333;cursor:default}.strow.locked .th,.strow.locked .no{color:#444}
-  .streset{background:none;border:2px solid #ff6b6b;border-radius:6px;color:#ff6b6b;font:inherit;font-size:13px;padding:0 10px;cursor:pointer}
-  .endrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .ec{border:2px solid #444;border-radius:6px;padding:6px 8px;text-align:left;background:none;color:#fff;font:inherit;font-size:13px;line-height:1.45;cursor:pointer}
-  .ec small{display:block;font-size:11px}
-  .ec.t{border-color:#ffd84a}.ec.t small{color:#ffd84a}.ec.g{border-color:#7cf27c}.ec.g small{color:#7cf27c}.ec.n{border-color:#9ad0ff}.ec.n small{color:#9ad0ff}.ec.b{border-color:#ff6b6b}.ec.b small{color:#ff6b6b}
-  .ec.cur{box-shadow:0 0 0 2px #fff;cursor:default}
-  .ec.lock{color:#555;border-color:#2a2a2a;cursor:default}
-  .pleg{font-size:12px;color:#888;text-align:center;margin-top:6px}
-  .tiny{font-size:12px;color:#666;background:none;border:none;font-family:inherit;cursor:pointer;padding:6px;display:block;margin:10px auto 0}
+/* VOICE: ゲーム調だが絵はリアル寄り。学びはきちんと
+   IDEA: 雪山を登って下る。登り＝準備CT、山頂＝決断、下り＝実行CT
+   PICTURE: ゲーム画面そのもの（紺の筐体に雪の斜面）
+   COLOUR and TYPE: 紺 #101a44、雪 #f4f8ff、アクセント赤 #e8452c、金 #ffd23f／M PLUS Rounded 1c
+   LAYOUT: 筐体を中央に、画面の上にオーバーレイ、下に文字ガイドと操作ボタン */
+:root{color-scheme:light dark;--bg:light-dark(#d9e7f4,#070c1e);--ink:light-dark(#0b1433,#e8eefc);--navy:#101a44;--navy2:#1b2763;--red:#e8452c;--gold:#ffd23f;--snow:#f4f8ff;--ice:#7cc4ea}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.wrap{padding:16px max(3vw,10px) 28px}
+.cab{max-width:520px;margin:0 auto;background:var(--navy);border-radius:20px;padding:12px 12px 16px;box-shadow:0 10px 0 #060b26,0 18px 40px #0005}
+.brand{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;color:#c9d4ff;font-size:13px;padding:0 4px 8px}
+.brand b{color:var(--gold);font-weight:700;font-size:15px;margin-right:auto}
+.screen{position:relative;width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--snow);border:4px solid #060b26}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;inset:0;overflow-y:auto;background:rgba(10,16,48,.94);color:#f2f5ff;padding:18px 18px 22px}
+.ov[hidden]{display:none}
+h1{font-size:30px;line-height:1.1;margin:4px 0 6px;color:var(--gold);font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;margin:0 0 8px;font-weight:700;color:var(--gold)}
+p{margin:0 0 10px}
+.sub{color:#c9d4ff}
+.mt{width:100%;height:auto;display:block;margin:6px 0 10px}
+.rules{list-style:none;padding:0;margin:0 0 12px;font-size:14px;display:grid;gap:5px}
+.rules li{display:flex;gap:8px;align-items:baseline}
+.tag{flex:none;display:inline-block;padding:1px 7px;border-radius:3px;font-size:13px;color:#0b1433;font-weight:700}
+.tC{background:#ffb13b}.tO{background:#8fe0b5}.tK{background:#c9a5f5}.tF{background:#7fe0e0}.tZ{background:#e3e6ee}.tD{background:#a9d8f5}.tS{background:#c2c7d6}.tX{background:var(--red);color:#fff}.tG{background:#5fd39a}.tM{background:#ffd23f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;min-height:44px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.st{background:var(--navy2);color:#fff;padding:8px 10px;text-align:left;border:2px solid #3a4aa0;line-height:1.35}
+.st small{display:block;color:#9fb0ee;font-size:13px}
+.st:hover{border-color:var(--gold)}
+.difs{display:flex;gap:6px;margin:0 0 10px}
+.difs button{flex:1;background:var(--navy2);color:#c9d4ff;border:2px solid #3a4aa0;min-height:40px;font-size:14px}
+.difs button[aria-pressed=true]{background:var(--gold);color:#101a44;border-color:var(--gold);font-weight:700}
+.go{background:var(--red);color:#fff;padding:10px 22px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #8f2112}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8f2112}
+.ghost{background:transparent;color:#c9d4ff;border:2px solid #3a4aa0;padding:8px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.card{background:var(--navy2);border-radius:8px;padding:12px;margin:8px 0 12px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;margin:4px 0 12px;text-align:center}
+.flow.f4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flow div{background:var(--navy2);border-radius:6px;padding:6px 4px;line-height:1.35}
+.flow b{display:block;font-size:15px}
+.quote{background:#fff;color:#0b1433;border-radius:10px;padding:12px 14px;margin:10px 0 12px;position:relative;font-size:16px}
+.quote::after{content:"";position:absolute;left:24px;bottom:-12px;border:8px solid transparent;border-top-color:#fff}
+.big{font-size:40px;color:var(--gold);line-height:1.1;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+td{padding:4px 6px;border-bottom:1px solid #2c3a85}
+td.n{text-align:right;white-space:nowrap}
+tr.me td{background:#e8452c33;color:var(--gold)}
+.log{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:6px}
+.log li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.log .ex{flex-basis:100%;color:#9fe3bf;font-size:13px;padding-left:12px}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pad button{background:#2a3678;color:#fff;font-size:26px;min-height:64px;box-shadow:0 5px 0 #060b26}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #060b26}
+.cap{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.cap.on{display:grid}
+.cap div{background:#fff;color:#16224d;border-radius:8px;padding:6px 4px;font-weight:700;font-size:15px;line-height:1.3;text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center;border:3px solid #c9d4ff33;text-wrap:balance}
+.cap div.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.cap div.empty{background:transparent;color:#6d7bb8;font-weight:500}
+.capbtn{background:transparent;color:#c9d4ff;border:1px solid #3a4aa0;min-height:32px;padding:2px 10px;font-size:13px;border-radius:14px}
+@media(max-width:600px){.wrap{padding:0}.cab{border-radius:0;padding:6px 6px 10px;box-shadow:none}.screen{border-width:2px}.pad{margin-top:8px;gap:8px}.pad button{min-height:56px}.note{padding:0 12px}.brand b{font-size:13px}}
+.cab.menu .screen{aspect-ratio:auto;overflow:visible}
+.cab.menu canvas,.cab.menu .pad,.cab.menu .cap.on{display:none}
+.cab.menu .ov{position:relative;inset:auto;overflow:visible;border-radius:6px}
+.note{max-width:520px;margin:14px auto 0;font-size:13px;color:var(--ink);opacity:.8}
+@media(max-width:420px){h1{font-size:24px}.ov{padding:14px}.rules{font-size:13px}.grid{grid-template-columns:1fr}.ropt{font-size:14px}.brand b{display:none}}
+@media(prefers-reduced-motion:reduce){.go:active,.pad button:active{transform:none}}
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="status" class="win"><span id="stg"></span><span>関わり <span id="hearts"></span></span><span id="talk"></span></div>
-  <div id="stage"><canvas id="cv" width="160" height="120"></canvas><div id="flash"></div></div>
-  <div id="msg" class="win"><div id="name"></div><div id="text"></div><div id="cursor">▼</div></div>
-  <div id="cmd" class="win"></div>
+<div class="wrap">
+<div class="cab menu" id="cab">
+  <div class="brand"><b>CHANGE TALK MOUNTAIN</b><button class="capbtn" id="sndBtn" aria-pressed="true">音：ON</button><button class="capbtn" id="capBtn" aria-pressed="false">文字ガイド：OFF</button></div>
+  <div class="screen">
+    <canvas id="cv" width="480" height="640" aria-label="ゲーム画面"></canvas>
+
+    <div class="ov" id="ovTitle">
+      <h1>チェンジトーク・マウンテン</h1>
+      <p class="sub">準備チェンジトークを引き出して山を登り、実行チェンジトークで計画の斜面を一気に滑り降りろ！</p>
+      <svg class="mt" viewBox="0 0 400 150" role="img" aria-label="山の登りと下り。登りが準備チェンジトーク、山頂が決断、下りが実行チェンジトーク">
+        <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5fc8"/><stop offset="1" stop-color="#9fd0f3"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e4f4"/></linearGradient></defs>
+        <rect width="400" height="150" fill="url(#gs)"/>
+        <polygon points="20,140 200,26 380,140" fill="url(#gm)"/>
+        <polygon points="200,26 380,140 300,140" fill="#b8cce6"/>
+        <rect x="199" y="8" width="3" height="20" fill="#fff"/><polygon points="202,8 222,13 202,18" fill="#e8452c"/>
+        <path d="M40,130 L150,60" stroke="#1f5fc8" stroke-width="4" stroke-dasharray="6 6" fill="none"/>
+        <path d="M250,60 L360,130" stroke="#ff8a00" stroke-width="5" fill="none"/>
+        <polygon points="360,130 346,127 354,118" fill="#ff8a00"/>
+        <text x="16" y="22" fill="#fff" font-size="13" font-weight="700" font-family="M PLUS Rounded 1c,sans-serif">登り：準備CT（DARN）</text>
+        <text x="226" y="16" fill="#ffd23f" font-size="13" font-weight="700" font-family="M PLUS Rounded 1c,sans-serif">山頂：決断</text>
+        <text x="278" y="58" fill="#fff" font-size="13" font-weight="700" font-family="M PLUS Rounded 1c,sans-serif">下り：実行CT（CAT）</text>
+      </svg>
+      <ul class="rules">
+        <li><span class="tag tD">引き出す</span>登り。準備CTを拾うと登る力が増える</li>
+        <li><span class="tag tM">決断</span>山頂。集めた準備CTが下りの初速になる</li>
+        <li><span class="tag tC">計画する</span>下り。実行CTで加速、準備CTは効かない。C・A・Tの3種類をそろえるとターボ</li>
+        <li><span class="tag tS">維持トーク</span>拾うと減速</li>
+        <li><span class="tag tX">2連続</span>維持トークを続けて拾うとコースアウト</li>
+      </ul>
+      <p class="sub" style="font-size:14px;margin-bottom:6px">難易度</p>
+      <div class="difs" id="difs"></div>
+      <div class="grid" id="stageList"></div>
+      <p class="sub" style="font-size:13px;margin-top:10px">操作：← → キー、下のボタン、画面の左右タップ。</p>
+    </div>
+
+    <div class="ov" id="ovIntro" hidden></div>
+    <div class="ov" id="ovResult" hidden></div>
+  </div>
+  <div class="cap" id="cap" aria-live="off"><div></div><div></div><div></div></div>
+  <div class="pad">
+    <button id="bL" aria-label="左へ">◀</button>
+    <button id="bR" aria-label="右へ">▶</button>
+  </div>
 </div>
-<div id="title" class="overlay show"><div class="win" id="titleInner"></div></div>
-<div id="review" class="overlay"><div class="win" id="revInner"></div></div>
+<p class="note">文字ガイドは、次に来る看板の言葉を画面の下に大きく表示します（スマホでは最初からON）。各ステージのセリフは学習用に作成した例です。ベストタイムはこのブラウザにだけ保存されます。</p>
+</div>
 
 <script>
-/* ===== サウンド ===== */
-let AC=null;
-function initAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){AC=null}}
-function beep(f=880,d=0.03,type='square',vol=0.035,delay=0){if(!AC)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
-function jingle(n,s=0.12,type='square'){n.forEach((f,i)=>f&&beep(f,s*0.9,type,0.05,i*s))}
-const SFX={sel:()=>beep(1320,0.04),up:()=>jingle([784,988,1319],0.08),down:()=>jingle([392,311],0.14,'triangle'),
-  ct:()=>jingle([1047,1568],0.07),true:()=>jingle([523,659,784,1047,0,784,1047,1319],0.13),good:()=>jingle([523,659,784,1047],0.13),bad:()=>jingle([392,370,349,330,0,262],0.18,'triangle'),
-  stage:()=>jingle([392,523,659,784,0,659,784],0.11)};
-
-/* ============ ステージ1：禁煙（クロダ） ============ */
-const S1={
- frags:{
-  s1:{t:'仕事の合間の一服が、唯一の楽しみ',k:'ST'},
-  s2:{t:'前に3日で失敗して、自信がない',k:'ST'},
-  s3:{t:'やめて太るのが心配',k:'ST'},
-  c1:{t:'階段で息が切れるのが気になっている',k:'CT'},
-  c2:{t:'このまま悪くなるのが怖い',k:'CT'},
-  v1:{t:'孫に好かれる、タバコ臭くないじいちゃんでいたい',sum:'お孫さんに好かれる、タバコ臭くないおじいちゃんでいたい',k:'V'},
-  v2:{t:'孫と一緒に公園を歩ける、元気なじいちゃんでいたい',sum:'お孫さんと一緒に公園を歩ける、元気なおじいちゃんでいたい',k:'V'},
-  x1:{t:'奥さんに、やめろと言われている',k:'X',why:'奥さんの考えで、本人の動機ではありません'},
-  x2:{t:'1日20本を35年吸っている',k:'X',why:'事実の情報で、本人の気持ちではありません'}},
- decoys:['x1','x2'],
- nodes:{
- K1:{talk:'ST',lines:['……女房がうるさくてね。タバコやめろって。','まあ、先生にも言われるんだろうけど。'],ch:[
-  {t:'ここでもまた、やめろと言われるだけだと思っている',code:'CR',e:1,resp:['……まあね。毎回、同じこと言われるから。'],rt:'NEU',next:'K2'},
-  {t:'奥さんに言われて、来られたんですね',code:'SR',e:0,resp:['そう。来たくて来たわけじゃないけどね。'],rt:'NEU',next:'K2'},
-  {t:'タバコは体に悪いですから、奥さんの言うとおりですよ',code:'PE',note:'家族の側に立つ言い方です。相手には「結局、家族と同じ側の人だ」と映り、本人の話が聞けなくなります。',e:-1,resp:['……ほら来た。'],rt:'DIS',next:'X',ret:'K2'}]},
- K2:{talk:'ST',frag:'s1',lines:['1日20本、もう35年になるかな。','仕事の合間の一服がね、唯一の楽しみなんだよ。'],ch:[
-  {t:'一服が、仕事を乗り切る支えになってきた',code:'CR',e:1,resp:['そうなんだよ。分かってくれるか。'],rt:'ST',next:'K3'},
-  {t:'20本は、毎日ですか？',code:'CQ',e:0,resp:['毎日だよ。'],rt:'NEU',next:'K3'},
-  {t:'楽しみなら、ほかにも見つけられますよ',code:'RR',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['そう簡単に見つかったら、苦労しないよ。'],rt:'DIS',next:'X',ret:'K3'}]},
- K3:{butIf:'ST',alt:'……まあ、最近は階段で息が切れてね。',talk:'CT',frag:'c1',lines:['……でもまあ、最近は階段で息が切れてね。'],ch:[
-  {t:'息切れについて、どんなふうに感じていますか？',code:'OQ',e:1,frag:'c2',resp:['……ちょっと怖いよ。このまま悪くなったら、って。'],rt:'CT',next:'K4'},
-  {t:'階段で、息が切れるんですね',code:'SR',e:0,resp:['うん。年かな。'],rt:'NEU',next:'K4'},
-  {t:'それは、タバコで肺の機能が落ちているサインです',code:'AD',note:'許可を得ないままの情報提供です。「お伝えしてもいいですか」と許可を求め、伝えたあとに相手の受け止めを聞きましょう。',e:-1,resp:['……結局、そこに行くんだね。'],rt:'DIS',next:'X',ret:'K4'}]},
- K4:{talk:'ST',frag:'s2',lines:['前に2回、やめようとしたこともあるんだよ。孫が生まれるって聞いてね。','禁煙外来も行ったけど、3日でダメだった。'],ch:[
-  {t:'お孫さんのことを思って、どんな気持ちでやめようとしたんですか？',code:'OQ',e:1,frag:'v1',resp:['……タバコ臭いじいちゃんは、嫌だろうと思ってさ。','孫には、好かれたいじゃない。'],rt:'CT',next:'AFF'},
-  {t:'3日でうまくいかなかったことが、今も引っかかっている',code:'CR',e:1,resp:['そう。オレには無理なのかなって。'],rt:'ST',next:'AFF'},
-  {t:'今度は薬を使えば、大丈夫ですよ',code:'RR',note:'根拠のない気休めです。相手の迷いや不安を受け止めないまま、通り過ぎてしまいます。',e:-1,resp:['いや、そういう問題じゃないんだよ。'],rt:'DIS',next:'X',ret:'AFF'}]},
- AFF:{aff:true,lines:[{t:'（ここで、クロダさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'2回も禁煙に挑戦したのは、すごいことだと思います',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。',resp:['……そうかい？ 3日でダメだったけどな。'],rt:'NEU',next:'K5'},
-  {t:'クロダさんは、これまでに2回、自分から禁煙に挑戦してきたんですね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['……まあ、そうだね。'],rt:'NEU',next:'K5'},
-  {t:'クロダさんは、家族のために動ける人なんですね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……そう言われると、そうだな。','オレも、やるときはやるんだよ。'],respNo:[],rtNo:'NEU',rt:'CT',next:'K5'}]},
- K5:{talk:'NEU',lines:['孫が、来年から保育園でね。'],ch:[
-  {t:'お孫さんの成長を、元気なまま見届けたい',code:'CR',e:1,frag:'v2',resp:['……そう。歩くようになったら、一緒に公園に行きたいんだよ。'],rt:'CT',next:'K6'},
-  {t:'お孫さんが、保育園に',code:'SR',e:0,resp:['うん。早いもんだよ。'],rt:'NEU',next:'K6'},
-  {t:'お孫さんのためにも、禁煙しないといけませんね',code:'PE',note:'「〜のためにも、〜すべき」という道徳的な説教です。罪悪感で動かそうとすると、相手は身構えます。',e:-1,resp:['……分かってるよ。'],rt:'DIS',next:'X',ret:'K6'}]},
- K6:{butIf:'CT',alt:'……それに、太るのも嫌なんだよ。前のときも、2キロ増えて。',talk:'ST',frag:'s3',lines:['……でも、太るのも嫌なんだよ。前のときも、2キロ増えて。'],ch:[
-  {t:'体重が増えることも、やめるのをためらわせている',code:'CR',e:1,resp:['そうなんだよ。……まあ、息切れよりはマシかもしれないけどさ。'],rt:'CT',next:'K7'},
-  {t:'何キロくらい増えましたか？',code:'CQ',e:0,resp:['2キロ。'],rt:'NEU',next:'K7'},
-  {t:'体重のことは、禁煙のメリットに比べたら小さな問題ですよ',code:'RR',note:'相手の言い分に反論する言い方です。反論されると、人は自分の言い分を守ろうとします。まずは聞き返して受け止めましょう。',e:-1,resp:['先生は吸わないから、分からないんだよ。'],rt:'DIS',next:'X',ret:'K7'}]},
- K7:{talk:'NEU',lines:['……で、先生はどうしたらいいと思う？'],ch:[
-  {t:'お伝えできることもあります。その前に、クロダさんのお考えを一緒に整理させてください',code:'SC',e:1,resp:['ああ、いいよ。'],rt:'NEU',next:'SUM'},
-  {t:'禁煙補助薬は、使ったことがありますか？',code:'CQ',e:0,resp:['前に、貼るやつを少しな。'],rt:'NEU',next:'SUM'},
-  {t:'すぐに禁煙外来を予約しましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……あ、ああ。じゃあ、それで。'],rt:'NEU',next:'END_hollow'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'お孫さんと公園に行く日のために、何かできそうなことはありますか？',code:'OQ',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'では、禁煙してみますか？',code:'RU',note:'結論を急ぐ締めくくりです。迷いが残っているうちに結論を求めると、関わりが少し下がります。本人が自分の言葉で次の一歩を語れる問いかけを。',e:-1,resp:['……まあ、そう言われると、うーん。'],rt:'NEU',next:'END_final'},
-  {t:'来週から、禁煙を始めましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……あ、ああ。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……説教されに来たんじゃないんだよ。'],ch:[
-  {t:'不快な気持ちにさせてしまい、すみませんでした。今日は、クロダさんのお考えを聞かせてください',code:'SC',e:0,resp:['……まあ、いいけどさ。'],rt:'NEU',next:'RET'},
-  {t:'……それで、何本吸っているんでしたっけ？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……20本。'],rt:'NEU',next:'RET'},
-  {t:'クロダさんの体のためを思って、言っているんです',code:'PE',note:'「あなたのため」と自分の正しさを主張する言い方です。不協和の場面では、正しさより関係の修復を優先しましょう。',e:-1,resp:['それが、余計なお世話なんだよ。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……うん。そうなんだよ。','こうして言われると、やっぱり孫のためにやめたいんだな、オレは。'],3:['……うん。まあ、そんな感じだ。'],lo:['……うーん。まあ、そうかなあ。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'公園への約束',sfx:'true',lines:[{n:'クロダ',t:'来月、孫の誕生日がある。その日から、やめてみるよ。補助薬も使ってみたい。'},{t:'3か月後。クロダさんは、スマホの写真を見せてくれた。'},{t:'よちよち歩きの孫と、公園で並んだ写真だった。'}],point:'変わる理由も、最初の一歩も、クロダさん自身が見つけました。'},
-  GOOD:{kind:'GOOD END',name:'小さな一歩',sfx:'good',lines:[{n:'クロダ',t:'まずは、孫の家に行く日だけ吸わないようにしてみるよ。'},{t:'1か月後。「孫の家に行く日は、吸ってないよ」'}],point:'本人が選んだ小さな一歩です。価値を引き出して要約の最後に置けると、もう一歩進みます。'},
-  normal:{kind:'NORMAL END',name:'また今度',sfx:'good',lines:[{n:'クロダ',t:'まあ、考えとくよ。'},{t:'半年後。カルテには「喫煙20本/日」。それでも、クロダさんはまた来てくれた。'}],point:'関係は保たれましたが、変わる理由を十分に引き出す前に面接が終わりました。'},
-  hollow:{kind:'BAD END',name:'口だけの約束',sfx:'bad',lines:[{t:'1か月後の再診。'},{n:'クロダ',t:'いやあ、忙しくてさ。'},{t:'シャツの胸ポケットには、いつもの箱が入っていた。'}],point:'変わる理由を本人が語る前に計画へ進むと、約束は口だけになります。'},
-  door:{kind:'BAD END',name:'閉ざされたドア',sfx:'bad',lines:[{t:'クロダさんは、席を立った。'},{t:'次の予約は、キャンセルされた。'}],point:'説得や警告が重なると、関わりが途切れます。'}}
-};
-
-/* ============ ステージ2：運動（フジタ） ============ */
-const S2={
- frags:{
-  s1:{t:'膝が痛くて、ひとりで歩くのは退屈',k:'ST'},
-  s2:{t:'パートや孫の世話で、時間がない',k:'ST'},
-  c1:{t:'お姉さんのように透析になる前に、何とかしたい',k:'CT'},
-  c2:{t:'前は半年、毎朝歩けていた',k:'CT'},
-  c3:{t:'誰かと一緒なら、続けられる',k:'CT'},
-  c4:{t:'夫と夕方に散歩できたらいい',sum:'旦那さんと夕方に散歩できたらいい',k:'CT'},
-  v1:{t:'夫と元気に温泉旅行を楽しみたい',sum:'旦那さんと元気に温泉旅行を楽しみたい',k:'V'},
-  x1:{t:'HbA1cが7.8%',k:'X',why:'検査値で、本人の気持ちではありません'},
-  x2:{t:'主治医に、運動しなさいと言われている',k:'X',why:'主治医の考えで、本人の動機ではありません'}},
- decoys:['x1','x2'],
- nodes:{
- F1:{talk:'ST',lines:['また先生に言われちゃって。「運動しなさい」って。','分かってはいるんですけどね……。'],ch:[
-  {t:'分かってはいるけれど、なかなか思うようにいかない',code:'CR',e:1,resp:['そうなの。毎日バタバタで。'],rt:'NEU',next:'F2'},
-  {t:'運動しなさい、と言われたんですね',code:'SR',e:0,note:'単純な聞き返しは安全ですが、言葉どおり返すだけでは話が深まりません。',resp:['そう。耳にタコよ。'],rt:'NEU',next:'F2'},
-  {t:'まずは1日30分のウォーキングから始めましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['30分なんて、そんな時間ないのよ。'],rt:'DIS',next:'X',ret:'F2'}]},
- F2:{talk:'ST',frag:['s1','s2'],lines:['パートもあるし、孫の世話もあるし。','それに、膝が痛くて。ひとりで歩くのも退屈なのよ。'],ch:[
-  {t:'毎日、人のために動いていて、自分のための時間がない',code:'CR',e:1,resp:['……そうなのよ。言われてみれば、自分のことは後回しね。'],rt:'NEU',next:'F3'},
-  {t:'膝は、いつから痛いんですか？',code:'CQ',e:0,resp:['もう何年も前から。'],rt:'NEU',next:'F3'},
-  {t:'膝が痛いなら、プールで歩くのがいいですよ',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['プールなんて、行く暇ないわよ。'],rt:'DIS',next:'X',ret:'F3'}]},
- F3:{talk:'NEU',lines:['……実はね、姉が去年から透析になって。'],ch:[
-  {t:'お姉さんの姿を見て、ご自分の体のことが本気で心配になった',code:'CR',e:1,frag:'c1',resp:['ええ。週3回、病院に縛られて。','私は、ああなる前に何とかしたいの。'],rt:'CT',next:'F4'},
-  {t:'お姉さんが、透析になったんですね',code:'SR',e:0,note:'単純な聞き返しでも関わりは保てます。ただ、言外の気持ちをくむ複雑な聞き返しなら「変わりたい理由」まで届きます。',resp:['ええ。週3回よ。大変そう。'],rt:'NEU',next:'F4'},
-  {t:'このままだと、フジタさんも透析になるかもしれませんよ',code:'PE',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['……そんなに脅かさないでよ。'],rt:'DIS',next:'X',ret:'F4'}]},
- F4:{talk:'CT',frag:'c2',lines:['前はね、ダイエットで毎朝歩いてたこともあるのよ。半年くらい。','でも、夫が倒れて、それどころじゃなくなって。'],ch:[
-  {t:'その半年は、どんなふうに続けられたんですか？',code:'OQ',e:1,frag:'c3',resp:['近所の友達と一緒だったの。','おしゃべりしながらだと、あっという間で。'],rt:'CT',next:'AFF'},
-  {t:'旦那さんは、今はお元気なんですか？',code:'CQ',e:0,resp:['ええ、もう大丈夫。今年、定年になったわ。'],rt:'NEU',next:'AFF'},
-  {t:'じゃあ、また始めればいいだけですよ',code:'RR',note:'根拠のない気休めです。相手の迷いや不安を受け止めないまま、通り過ぎてしまいます。',e:-1,resp:['簡単に言うわね。'],rt:'DIS',next:'X',ret:'AFF'}]},
- AFF:{aff:true,lines:[{t:'（ここで、フジタさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'半年も毎朝歩けたなんて、立派だと思います',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。',resp:['あら、そんな。昔の話よ。'],rt:'NEU',next:'F5'},
-  {t:'フジタさんは、半年間、毎朝歩いていたんですね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['ええ、まあ。昔の話だけど。'],rt:'NEU',next:'F5'},
-  {t:'フジタさんは、決めたことをやり通す人なんですね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……そうね。あのときは、できてたのよね。','私、やると決めたら、やるほうなのよ。'],respNo:[],rtNo:'NEU',rt:'CT',next:'F5'}]},
- F5:{talk:'NEU',lines:['夫がね、定年になって家にいるのよ。','ふたりで温泉旅行に行こうって、話してるの。'],ch:[
-  {t:'旦那さんとの第二の人生を、元気に楽しみたい',code:'CR',e:1,frag:'v1',resp:['そうなの。','旅行先で、足が痛くて歩けないなんて嫌なのよ。'],rt:'CT',next:'F6'},
-  {t:'温泉旅行に行こうと、話しているんですね',code:'SR',e:0,resp:['ええ。どこにしようかって。'],rt:'NEU',next:'F6'},
-  {t:'どこの温泉ですか？',code:'CQ',e:0,resp:['まだ決めてないの。'],rt:'NEU',next:'F6'}]},
- F6:{butIf:'CT',alt:'……まあ、時間もないし、膝も痛いし。続くかしらねえ。',talk:'ST',stall:true,lines:[{t:'（話が、同じところを回りはじめている）'},'……でも、やっぱり時間がないし、膝も痛いし。続くかしらねえ。'],ch:[
-  {t:'続くかどうか、心配なんですね',code:'SR',e:0,resp:['そうなのよ。時間もないし、膝もね……。'],rt:'ST',next:'F6b'},
-  {t:'時間も膝も、壁のように感じている',code:'CR',e:0,resp:['そうなのよ……。'],rt:'ST',next:'F6b'},
-  {t:'もし1年後、旦那さんと温泉を楽しめているとしたら、どんなふうに過ごしていそうですか？',code:'OQ',e:1,frag:'c4',resp:['……坂道も、すいすい歩いてるわね。','夫と、夕方に散歩なんかして。'],rt:'CT',next:'F7'}]},
- F6b:{talk:null,stall:true,lines:[{t:'（フジタさんは、壁の時計に目をやった）'}],ch:[
-  {t:'お忙しいですよね',code:'SR',e:0,resp:['ええ。そろそろ、孫のお迎えなの。'],rt:'NEU',next:'END_normal'},
-  {t:'膝には、湿布を貼っていますか？',code:'CQ',e:0,resp:['ええ。……あら、もうこんな時間。'],rt:'NEU',next:'END_normal'},
-  {t:'最後にひとつ。旦那さんと一緒にできそうなことって、何か浮かびますか？',code:'OQ',e:1,frag:'c4',resp:['……そうねえ。夕方の犬の散歩を、ふたりで行くとか？'],rt:'CT',next:'F7'}]},
- F7:{talk:'NEU',lines:['……先生、何から始めたらいいと思う？'],ch:[
-  {t:'お伝えできることもあります。その前に、フジタさんのお考えを一緒に整理させてください',code:'SC',e:1,resp:['ええ、お願い。'],rt:'NEU',next:'SUM'},
-  {t:'犬の散歩は、毎日していますか？',code:'CQ',e:0,resp:['夫と交代で、毎日よ。'],rt:'NEU',next:'SUM'},
-  {t:'1日8000歩を目標にしましょう。歩数計を買って……',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……そんなに？ はあ、頑張ってみます。'],rt:'NEU',next:'END_hollow'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'これから、どうしていきたいですか？',code:'OQ',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'大丈夫、フジタさんならきっとできますよ',code:'RU',note:'根拠のない気休めです。相手の迷いや不安を受け止めないまま、通り過ぎてしまいます。',e:-1,resp:['……そうかしら。'],rt:'NEU',next:'END_final'},
-  {t:'1日8000歩を目標にしましょう。歩数計を買って……',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……そんなに？ はあ、頑張ってみます。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……なんだか、怒られに来たみたい。'],ch:[
-  {t:'不快な気持ちにさせてしまい、すみませんでした。フジタさんのお考えを聞かせてください',code:'SC',e:0,resp:['……まあ、いいけど。'],rt:'NEU',next:'RET'},
-  {t:'……それで、間食はしますか？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……少しはね。'],rt:'NEU',next:'RET'},
-  {t:'でも、HbA1cが7.8なんですよ',code:'RR',note:'相手の言い分に反論する言い方です。反論されると、人は自分の言い分を守ろうとします。まずは聞き返して受け止めましょう。',e:-1,resp:['数字は、もう聞き飽きたわ。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……そうね。まさに、そうなの。','夫と旅行に行くために、私、動きたいのよ。'],3:['……ええ。そんな感じね。'],lo:['……うーん。そうだったかしら。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'ふたりの散歩道',sfx:'true',lines:[{n:'フジタ',t:'夕方の犬の散歩、今日から夫とふたりで行くわ。膝が痛い日は、近所を一周だけ。'},{t:'2か月後。HbA1cは7.1に下がっていた。'},{n:'フジタ',t:'夫のほうが張り切っちゃって。今度、温泉の下見に行くの。'}],point:'旅行という本人の願いと、毎日の犬の散歩。計画は、フジタさんの生活の中から見つかりました。'},
-  GOOD:{kind:'GOOD END',name:'週に何回か',sfx:'good',lines:[{n:'フジタ',t:'週に何回か、歩いてみようかしら。'},{t:'1か月後。「行けた日は、気持ちいいのよ」'}],point:'小さくても、本人が選んだ一歩です。'},
-  normal:{kind:'NORMAL END',name:'また今度',sfx:'good',lines:[{t:'フジタさんは、いつもの薬を受け取って帰っていった。'},{t:'次の外来でも、運動の話は「また今度」になった。'}],point:'関係は保たれましたが、変わりたい気持ちを引き出す前に面接が終わりました。'},
-  hollow:{kind:'BAD END',name:'8000歩の壁',sfx:'bad',lines:[{t:'1か月後。'},{t:'買ったばかりの歩数計は、引き出しの奥にしまわれていた。'}],point:'専門家が立てた計画は、本人の生活に合わないことがあります。'},
-  door:{kind:'BAD END',name:'数字の向こう側',sfx:'bad',lines:[{t:'フジタさんは、次の予約をキャンセルした。'}],point:'数値で迫ると、不協和は深まります。'}}
-};
-
-/* ============ ステージ3：飲酒（ミナミ） ============ */
-const S3={
- frags:{
-  s1:{t:'営業の付き合いで、飲まないわけにいかない',k:'ST'},
-  s2:{t:'晩酌で一日を締めくくるのが楽しみ',k:'ST'},
-  s3:{t:'飲まないと寝つけず、ストレスも流せない',k:'ST'},
-  c1:{t:'量が増えてきたのは、自分でも分かっている',k:'CT'},
-  c2:{t:'朝がつらく、前の晩の記憶が抜けることがある',k:'CT'},
-  c3:{t:'部下の前で、恥をかいた',k:'CT'},
-  c4:{t:'家の晩酌なら、自分で減らせる',k:'CT'},
-  v1:{t:'受験の息子に、恥ずかしくない父親でいたい',sum:'受験の息子さんに、恥ずかしくない父親でいたい',k:'V'},
-  x1:{t:'γ-GTPが180',k:'X',why:'検査値で、本人の気持ちではありません'},
-  x2:{t:'保健師に、面談をすすめられた',k:'X',why:'保健師の考えで、本人の動機ではありません'}},
- decoys:['x1','x2'],
- nodes:{
- M1:{talk:'ST',frag:'s1',lines:['健診で引っかかったって言われましてね。γ-GTPでしたっけ。','まあ、営業なんで、付き合いの酒はしょうがないんですよ。'],ch:[
-  {t:'仕事柄、お酒は避けて通れないものになっている',code:'CR',e:1,resp:['そうなんですよ。断れない席も多くて。'],rt:'ST',next:'M2'},
-  {t:'付き合いの酒は、しょうがない',code:'SR',e:0,resp:['ええ。'],rt:'NEU',next:'M2'},
-  {t:'γ-GTP180は、肝臓にかなり負担がかかっている数値です',code:'AD',note:'許可を得ないままの情報提供です。「お伝えしてもいいですか」と許可を求め、伝えたあとに相手の受け止めを聞きましょう。',e:-1,resp:['はあ。でも、体はなんともないんですよ。'],rt:'ST',next:'M2'}]},
- M2:{talk:'ST',frag:'s2',lines:['家でも晩酌はしますけどね。ビール2本と、焼酎を少し。','あれで、一日が終わる感じなんですよ。'],ch:[
-  {t:'晩酌が、一日の区切りになっている',code:'SR',e:0,frag:'c1',resp:['そうそう。','……まあ、量が増えてきたのは、自分でも分かってるんですけど。'],rt:'CT',next:'M3'},
-  {t:'休肝日はありますか？',code:'CQ',e:0,resp:['……ないですね。'],rt:'NEU',next:'M3'},
-  {t:'それは、多量飲酒の基準を超えていますね',code:'AD',note:'許可を得ないままの情報提供です。「お伝えしてもいいですか」と許可を求め、伝えたあとに相手の受け止めを聞きましょう。',e:-1,resp:['……アル中扱いですか。'],rt:'DIS',next:'X',ret:'M3'}]},
- M3:{talk:'CT',frag:'c2',lines:['数字よりも……最近、朝がつらいんですよ。','前の晩のことを、ところどころ覚えてなかったりして。'],ch:[
-  {t:'覚えていないことがあると、どんなふうに困りますか？',code:'OQ',e:1,frag:'c3',resp:['この前、部下に「課長、昨日のこと覚えてます？」って言われて。','……あれは、恥ずかしかった。'],rt:'CT',next:'AFF'},
-  {t:'月に何回くらい、覚えていないことがありますか？',code:'CQ',e:0,resp:['……2回くらいかな。'],rt:'NEU',next:'AFF'},
-  {t:'それはブラックアウトといって、危険な兆候ですよ',code:'AD',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['……いや、たまにですよ、たまに。'],rt:'ST',next:'AFF'}]},
- M4:{butIf:'CT',alt:'……それに、飲まないと寝つけないんですよ。',talk:'ST',frag:'s3',lines:['でもね、飲まないと寝つけないし。','仕事のストレスも、酒で流してるところはあるんですよ。'],ch:[
-  {t:'お酒が、眠りとストレスの両方を支えてきた',code:'CR',e:1,resp:['そうなんです。','……ただ、それでいいとは思ってないですけどね。'],rt:'CT',next:'M5'},
-  {t:'飲まないと、寝つけない',code:'SR',e:0,resp:['ええ。'],rt:'NEU',next:'M5'},
-  {t:'ストレスは、お酒以外で発散したほうがいいですよ',code:'RR',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['それができたら、苦労しないですよ。'],rt:'DIS',next:'X',ret:'M5'}]},
- AFF:{aff:true,need:'c3',lines:[{t:'（ここで、ミナミさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'健診のあと、きちんと面談に来てくださったことを、すばらしいと思います',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。',resp:['……呼ばれたから来ただけですけどね。'],rt:'NEU',next:'M4'},
-  {t:'ミナミさんは、ご自分の体の変化に、ちゃんと気づいているんですね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['……まあ、さすがに気づきますよ。'],respOk:['……まあ、さすがに朝がつらいと、気づきますよ。','このままでいいとは、思ってないです。'],rt:'NEU',next:'M4'},
-  {t:'ミナミさんは、部下に誠実な人なんですね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……まあ、上司としてはね。そうありたいですよ。'],respNo:['……部下？ そんな話、しましたっけ。'],rtNo:'NEU',rt:'CT',next:'M4'}]},
- M5:{talk:'NEU',lines:['息子が、来年大学受験なんですよ。'],ch:[
-  {t:'大事な時期の息子さんに、恥ずかしくない父親でいたい',code:'CR',e:1,frag:'v1',resp:['……そうですね。','親父が酒で失敗してたら、示しがつかない。'],rt:'CT',next:'M6'},
-  {t:'息子さんが、受験なんですね',code:'SR',e:0,resp:['ええ。もう、ピリピリしてますよ。'],rt:'NEU',next:'M6'},
-  {t:'息子さんのためにも、お酒は控えたほうがいいですね',code:'PE',note:'「〜のためにも、〜すべき」という道徳的な説教です。罪悪感で動かそうとすると、相手は身構えます。',e:-1,resp:['……それは、言われなくても。'],rt:'DIS',next:'X',ret:'M6'}]},
- M6:{butIf:'CT',alt:'……まあ、やめるってのは無理ですよ。接待もあるし。',talk:'ST',stall:true,lines:[{t:'（話が、同じところを回りはじめている）'},'……でも、やめるってのは無理ですよ。接待もあるし。'],ch:[
-  {t:'やめるのは、無理',code:'SR',e:0,resp:['ええ、無理です。'],rt:'ST',next:'M6b'},
-  {t:'仕事を考えると、お酒をなくすことは想像できない',code:'CR',e:0,resp:['そうなんですよ。……まあ、そういうことです。'],rt:'ST',next:'M6b'},
-  {t:'もし、お酒との付き合い方を少し変えるとしたら、どこからなら考えられそうですか？',code:'OQ',e:1,frag:'c4',resp:['……家で飲む量、ですかね。','接待は無理でも、家の晩酌なら、自分で決められる。'],rt:'CT',next:'M7'}]},
- M6b:{talk:null,stall:true,lines:[{t:'（ミナミさんは、腕時計に目をやった）'}],ch:[
-  {t:'お忙しいんですね',code:'SR',e:0,resp:['ええ。そろそろ戻らないと。'],rt:'NEU',next:'END_normal'},
-  {t:'お酒は、毎日飲みますか？',code:'CQ',e:0,resp:['ええ、まあ。……すみません、次の会議が。'],rt:'NEU',next:'END_normal'},
-  {t:'最後にひとつだけ。5年後、お酒とどんなふうに付き合っていたいですか？',code:'OQ',e:1,frag:'c4',resp:['……息子が社会人になるころか。','家の晩酌くらいなら、自分で減らせるかもしれない。'],rt:'CT',next:'M7'}]},
- M7:{talk:'NEU',lines:['……先生。正直なところ、僕は「アル中」なんですか？'],ch:[
-  {t:'病名より、ミナミさんにとってお酒がどんな存在かのほうが大事だと思っています。まず、今日のお話を一緒に整理させてください',code:'SC',e:1,resp:['……ええ。'],rt:'NEU',next:'SUM'},
-  {t:'朝から飲みたくなることは、ありますか？',code:'CQ',e:0,resp:['……ないですよ。'],rt:'NEU',next:'SUM'},
-  {t:'検査の結果からすると、依存症の可能性があります',code:'AD',note:'診断名やラベルを当てはめる言い方です。ラベルは、話し合いではなく防衛を引き出します。',e:-1,resp:['……やっぱり、そういう目で見てたんですね。'],rt:'DIS',next:'X',ret:'SUM'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'減らす、やめる、今は様子をみる。どれを選ぶかは、ミナミさんが決めていいんです。いま、どれに近いですか？',code:'SC',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'では、次回の面談日を決めておきましょう',code:'RU',note:'結論を急ぐ締めくくりです。迷いが残っているうちに結論を求めると、関わりが少し下がります。本人が自分の言葉で次の一歩を語れる問いかけを。',e:-1,resp:['……ええ。'],rt:'NEU',next:'END_final'},
-  {t:'今日から、断酒を始めましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……いきなりゼロですか。はあ、努力はします。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……面談って、結局、説教なんですね。'],ch:[
-  {t:'不快な気持ちにさせてしまい、すみませんでした。ミナミさんご自身のお考えを聞かせてください',code:'SC',e:0,resp:['……まあ、いいですけど。'],rt:'NEU',next:'RET'},
-  {t:'……それで、焼酎は何杯くらいですか？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……2杯くらいです。'],rt:'NEU',next:'RET'},
-  {t:'会社としても、健康リスクは見過ごせないんです',code:'PE',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['会社のため、ですか。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……そうですね。','息子の前で、ちゃんとした親父でいたい。そのために、家の酒は減らしたい。'],3:['……ええ。そういうことです。'],lo:['……うーん、まあ。そうですかね。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'受験の春に',sfx:'true',lines:[{n:'ミナミ',t:'平日はビール1本にします。休肝日も、週に1日。息子の模試の日にしようかな。'},{t:'3か月後の面談。γ-GTPは95まで下がっていた。'},{n:'ミナミ',t:'最近、朝が軽いんですよ。夜、息子の勉強にもつきあえてます。'}],point:'目標の量を決めたのは、ミナミさん自身でした。'},
-  GOOD:{kind:'GOOD END',name:'少しだけ',sfx:'good',lines:[{n:'ミナミ',t:'……家で飲む量は、少し減らしてみます。'},{t:'3か月後。「たまに、1本で止めてますよ。たまに、ですけどね」'}],point:'変化は始まっています。'},
-  normal:{kind:'NORMAL END',name:'来年の健診で',sfx:'good',lines:[{t:'面談は、穏やかに終わった。'},{t:'そして1年後。健診の結果用紙が、また届いた。'}],point:'関係は壊れませんでしたが、変化の話には入れませんでした。'},
-  hollow:{kind:'BAD END',name:'ゼロの約束',sfx:'bad',lines:[{t:'翌週。取引先との飲み会で、断酒は3日で終わった。'}],point:'本人の目標を聞く前に治療者の目標を示すと、約束は表面的になります。'},
-  door:{kind:'BAD END',name:'会社のため',sfx:'bad',lines:[{t:'次の面談の案内は、既読のまま返信がなかった。'}],point:'組織の論理や正論を持ち出すと、本人は「自分のため」の話として聞けなくなります。'}}
-};
-
-/* ============ ステージ4：服薬（ハルト） ============ */
-const S4={
- frags:{
-  s1:{t:'薬を、もうやめたい',k:'ST'},
-  s2:{t:'体重が増え、昼間の眠気で仕事にミスが出る',k:'ST'},
-  s3:{t:'薬のせいで、前の自分じゃないみたい',k:'ST'},
-  c1:{t:'入院だけは、もう二度と嫌',k:'CT'},
-  c2:{t:'母に、もう心配をかけたくない',sum:'お母さんに、もう心配をかけたくない',k:'CT'},
-  c4:{t:'やめたいというより、今のままが嫌',k:'CT'},
-  c5:{t:'眠れない・音に敏感になったら、危ないサイン',k:'CT'},
-  v1:{t:'働き続けることが、自分の支え',k:'V'},
-  v2:{t:'休みの日にカメラを持って出かける、普通の毎日を取り戻したい',k:'V'},
-  n1:{t:'3年間、一日も欠かさず薬を飲んできた',k:'X',why:'事実ですが、本人の「変わりたい理由」ではありません。治療者が評価したい点を要約に入れると、本人の動機がぼやけます'},
-  x1:{t:'主治医は、薬を続けてほしいと思っている',k:'X',why:'治療者の考えで、本人の動機ではありません'}},
- decoys:['x1'],
- nodes:{
- H1:{talk:'ST',frag:'s1',lines:['……あの。薬、もうやめたいんです。'],ch:[
-  {t:'今日は、それを伝えようと決めて来られたんですね',code:'CR',e:1,resp:['……はい。'],rt:'NEU',next:'H2'},
-  {t:'薬を、やめたい',code:'SR',e:0,resp:['……はい。'],rt:'NEU',next:'H2'},
-  {t:'今やめると、再発する可能性が高いですよ',code:'RR',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['……やっぱり、そう言うと思った。'],rt:'DIS',next:'X',ret:'H2'}]},
- H2:{talk:'ST',frag:'s2',lines:['……太ったんです。1年で8キロ。','それに、昼間も眠くて。仕事でミスばかりで。'],ch:[
-  {t:'1年で8キロ増えて、昼間も眠い',code:'SR',e:0,frag:'s3',resp:['……はい。','鏡を見るのも嫌で。前の自分じゃないみたいで。'],rt:'ST',next:'H3'},
-  {t:'眠気は、何時ごろが一番つらいですか？',code:'CQ',e:0,resp:['昼過ぎです。……そういう話がしたいんじゃ、ないんですけど。'],rt:'NEU',next:'H3'},
-  {t:'体重は、食事と運動でなんとかなりますよ',code:'RR',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……やってますよ。それでも増えるんです。'],rt:'DIS',next:'X',ret:'H3'}]},
- H3:{butIf:'ST',alt:'……入院したときのことは、もう二度と嫌なんです。',talk:'CT',frag:'c1',lines:['……でも、入院したときのことは、もう二度と嫌なんです。','あのときは、自分が自分じゃなかった。'],ch:[
-  {t:'自分を見失う怖さを、身をもって知っている',code:'CR',e:1,frag:'c2',resp:['……はい。母にも、すごく心配をかけた。','もう、あんな思いはさせたくない。'],rt:'CT',next:'Hk'},
-  {t:'入院は、二度と嫌',code:'SR',e:0,resp:['……はい。'],rt:'NEU',next:'Hk'},
-  {t:'だからこそ、薬は続けないといけないんです',code:'PE',note:'理由を並べて説得する言い方です。変わる理由は、こちらが示すより本人に語ってもらうほうが力になります。',e:-1,resp:['……結局、それなんですね。'],rt:'DIS',next:'X',ret:'Hk'}]},
- Hk:{talk:'NEU',lines:['……実は、今日ここに来るの、すごく迷ったんです。'],ch:[
-  {t:'ここに来るまで、どんな気持ちでしたか？',code:'OQ',e:1,keyMin:4,key:'k4',resp:['……何度も言おうとして、言えなかったんです。','でも、このままじゃダメだと思って。'],rt:'CT',respLow:['……まあ、いろいろ考えました。'],next:'AFF'},
-  {t:'迷うくらい、大事な話なんですね',code:'CR',e:1,resp:['……はい。薬のことは、ずっと考えてました。'],rt:'NEU',next:'AFF'},
-  {t:'お母さんには、相談しましたか？',code:'CQ',e:0,resp:['……いえ、言ってません。'],rt:'NEU',next:'AFF'}]},
- H4:{talk:'NEU',frag:'n1',lines:['退院してから3年、薬はずっと飲んできたんです。一日も欠かさずに。'],ch:[
-  {t:'その3年間、ハルトさんを支えてきたものは何ですか？',code:'OQ',e:1,frag:'v1',resp:['……仕事、ですかね。','復職して、ちゃんと働けてるのが、自分の支えなんです。'],rt:'CT',next:'H5'},
-  {t:'飲み忘れたことは、一度もないんですか？',code:'CQ',e:0,resp:['……ないです。'],rt:'NEU',next:'H5'},
-  {t:'3年続けられたなら、このまま続けるのがいちばんです',code:'PE',note:'理由を並べて説得する言い方です。変わる理由は、こちらが示すより本人に語ってもらうほうが力になります。',e:-1,resp:['……先生は、いつもそれですね。'],rt:'DIS',next:'X',ret:'H5'}]},
- AFF:{aff:true,need:'k4',lines:[{t:'（ここで、ハルトさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'3年間きちんと服薬できているのは、素晴らしいと思います',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。しかも「服薬できて素晴らしい」は治療者の目標に沿った評価で、本人には「やっぱり飲めということか」と聞こえます。',resp:['……やっぱり、飲めってことですよね。'],rt:'NEU',next:'H4'},
-  {t:'ハルトさんは、眠気があっても、毎日仕事を続けてきたんですね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['……はい。'],respOk:['……はい。ミスばかりですけど、休まずに行ってます。','……仕事は、続けたいんです。'],rt:'NEU',next:'H4'},
-  {t:'ハルトさんは、言いにくいことでも、自分から伝えられる人なんですね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……そうですかね。','……今日は、ちゃんと言えてよかった。'],respNo:['……いや、言うのにすごく迷ったんですけど。'],rtNo:'NEU',rt:'CT',next:'H4'}]},
- H5:{butIf:'CT',alt:'……今のままの薬じゃ、働き続けるのも無理な気がするんです。',talk:'ST',lines:['……でも、今のままの薬じゃ、働き続けるのも無理な気がするんです。'],ch:[
-  {t:'お仕事には、今も毎日行けていますか？',code:'CQ',e:0,resp:['……はい、なんとか。'],rt:'NEU',next:'H6'},
-  {t:'今のままの薬では、働き続けるのは無理',code:'SR',e:0,frag:'c4',resp:['……はい。','やめたいっていうより、今のままが嫌なのかもしれない。'],rt:'CT',next:'H6'},
-  {t:'仕事より、まずは体調が第一ですよ',code:'RR',note:'「〜のためにも、〜すべき」という道徳的な説教です。罪悪感で動かそうとすると、相手は身構えます。',e:-1,resp:['……先生には、わからないですよ。'],rt:'DIS',next:'X',ret:'H6'}]},
- H6:{talk:'ST',stall:true,lines:[{t:'（話が、同じところを回りはじめている）'},'……薬さえなければ、前の自分に戻れる気がするんです。'],ch:[
-  {t:'前の自分に、戻りたい',code:'SR',e:0,resp:['……はい。'],rt:'NEU',next:'H6b'},
-  {t:'薬が、前の自分との間に立ちはだかっている',code:'CR',e:0,resp:['……そうです。だから、やめたいんです。'],rt:'ST',next:'H6b'},
-  {t:'もし体重も眠気も気にならなくなったら、どんな毎日を送っていたいですか？',code:'OQ',e:1,frag:'v2',resp:['……普通に働いて、休みの日はカメラを持って出かけて。','……入院する前みたいに。'],rt:'CT',next:'H7'}]},
- H6b:{talk:null,stall:true,lines:[{t:'（ハルトさんは、黙りこんでしまった）'}],ch:[
-  {t:'言葉にするのも、しんどいですよね',code:'CR',e:0,resp:['……もう、いいです。'],rt:'NEU',next:'END_normal'},
-  {t:'眠気は、毎日ありますか？',code:'CQ',e:0,resp:['……はい。'],rt:'NEU',next:'END_normal'},
-  {t:'「前の自分」は、どんなふうに過ごしていたんですか？',code:'OQ',e:1,frag:'v2',resp:['……休みの日は、カメラを持って、あちこち撮りに行ってました。','そういう、普通の毎日に戻りたいんです。'],rt:'CT',next:'H7'}]},
- H7:{talk:'NEU',lines:['先生……やめる以外に、方法ってあるんですか？'],ch:[
-  {t:'いくつか選択肢があります。お伝えしてもいいですか？',code:'SC',e:1,resp:['……はい。',{t:'（量を少しずつ調整する方法、体重や眠気が出にくい薬への切り替え、生活面での工夫。それぞれの良い点と注意点を短く伝えた）'},'……やめる以外にも、いろいろあるんですね。'],rt:'NEU',next:'H8'},
-  {t:'体重が増えにくい薬に、今日から切り替えましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……あ、はい。先生がそう言うなら。'],rt:'NEU',next:'END_hollow'},
-  {t:'方法はありますが、今の薬を続けることが前提です',code:'PE',note:'前提や条件を押しつける指示です。決めるのは本人だという姿勢が伝わらなくなります。',e:-1,resp:['……じゃあ、何も変わらないじゃないですか。'],rt:'DIS',next:'X',ret:'H7'}]},
- H8:{talk:'CT',lines:['切り替え……ですかね。','でも、また悪くなったら、怖いな。'],ch:[
-  {t:'もし調子が崩れかけたら、どんなサインで気づけそうですか？',code:'OQ',e:1,frag:'c5',resp:['……眠れなくなって、音に敏感になる。前も、そうでした。'],rt:'CT',next:'SUM'},
-  {t:'前回悪くなったときは、きっかけがありましたか？',code:'CQ',e:0,resp:['……仕事が、忙しかったときです。'],rt:'NEU',next:'SUM'},
-  {t:'大丈夫です。悪くなったら、元の薬に戻せばいいだけですから',code:'RR',note:'根拠のない気休めです。相手の迷いや不安を受け止めないまま、通り過ぎてしまいます。',e:-1,resp:['……戻すのは、嫌だなあ。'],rt:'ST',next:'SUM'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'これから、薬とどう付き合っていきたいですか？',code:'OQ',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'薬は、続けてくれますよね？',code:'RU',note:'結論を急ぐ締めくくりです。迷いが残っているうちに結論を求めると、関わりが少し下がります。本人が自分の言葉で次の一歩を語れる問いかけを。',e:-1,resp:['……はい。'],rt:'NEU',next:'END_final'},
-  {t:'来週から、切り替えを始めましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……あ、はい。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……もういいです。どうせ、薬を飲めって言われるだけだし。'],ch:[
-  {t:'不快な気持ちにさせてしまい、すみませんでした。薬を飲むかどうか、最後に決めるのはハルトさんです。そのうえで、一緒に考えさせてもらえませんか',code:'SC',e:0,resp:['……本当に、聞いてくれるんですか。'],rt:'NEU',next:'RET'},
-  {t:'……今日は、お母さんは一緒ですか？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……ひとりです。'],rt:'NEU',next:'RET'},
-  {t:'飲まないなら、責任は持てませんよ',code:'PE',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['……わかりました。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……はい。','普通の毎日を取り戻したい。そのために、やめるんじゃなくて、変えたいんです。'],3:['……はい。そうです。'],lo:['……そう、ですかね。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'自分で選んだ処方',sfx:'true',lines:[{n:'ハルト',t:'切り替えてみたいです。眠れなくなったら、すぐ連絡します。母にも、サインのことを話しておきます。'},{t:'3か月後。体重は3キロ減り、昼の眠気も軽くなった。'},{n:'ハルト',t:'この前、久しぶりにカメラを持って出かけました。'}],point:'「やめたい」の奥にある願いを聞き取り、情報を渡したうえで、本人と一緒に決めました。'},
-  GOOD:{kind:'GOOD END',name:'考える時間',sfx:'good',lines:[{n:'ハルト',t:'……切り替え、考えてみます。'},{t:'2週間後。「母と話して、切り替えてみることにしました」'}],point:'決めるのに必要だったのは、時間でした。'},
-  normal:{kind:'NORMAL END',name:'いつもの処方',sfx:'good',lines:[{t:'処方は、いつもどおり。'},{t:'でも、薬局の袋は開けられないまま、机の上に積まれていった。'}],point:'不満を聞ききらないままの「いつもの処方」は、隠れた中断を生みます。'},
-  hollow:{kind:'BAD END',name:'先生が言うなら',sfx:'bad',lines:[{t:'切り替えたあとも、ハルトさんは合わない眠気を誰にも言わなかった。'},{t:'1か月後、薬は飲まれなくなっていた。'}],point:'医師が決めた変更は、本人の不満の受け皿になりません。'},
-  door:{kind:'BAD END',name:'閉じた診察室',sfx:'bad',lines:[{t:'次の予約の日、ハルトさんは来なかった。'}],point:'脅しや念押しは、通院そのものを途切れさせます。'}}
-};
-
-/* ============ ステージ5：ゲーム（レン） ============ */
-const S5={
- frags:{
-  s1:{t:'チームの仲間とは、学校より話が合う',k:'ST'},
-  s2:{t:'チームに、必要とされている',k:'ST'},
-  s3:{t:'ゲームでは、自分の指示で勝てる',k:'ST'},
-  s4:{t:'夜にログインしないと、チームから外される',k:'ST'},
-  c1:{t:'朝起きられず、遅刻がやばい',k:'CT'},
-  v1:{t:'バスケ部の仲間と、一緒に卒業したい',k:'V'},
-  x1:{t:'母親は、ゲームをやめてほしいと思っている',k:'X',why:'母親の考えで、本人の動機ではありません'},
-  x2:{t:'担任に、留年するかもと言われた',k:'X',why:'担任の評価で、本人の気持ちそのものではありません。本人がそれをどう感じたかが大切です'}},
- decoys:['x1','x2'],
- nodes:{
- R1:{talk:'DIS',lines:[{t:'（レンさんはフードをかぶったまま、スマホから目を上げない）'},'……別に。話すこと、ないんで。'],ch:[
-  {t:'無理やり連れてこられて、話す気になれないよね',code:'CR',e:1,resp:['……まあ。'],rt:'NEU',next:'R2'},
-  {t:'話すこと、ないんだね',code:'SR',e:0,resp:['……ない。'],rt:'NEU',next:'R2'},
-  {t:'お母さん、すごく心配してたよ',code:'PE',note:'家族の側に立つ言い方です。相手には「結局、家族と同じ側の人だ」と映り、本人の話が聞けなくなります。',e:-1,resp:['……知らねえし。'],rt:'DIS',next:'X',ret:'R2'}]},
- R2:{talk:'NEU',lines:['……どうせ、ゲームやめろって話でしょ。'],ch:[
-  {t:'やめろって言うつもりはないよ。どうするかは、レンさんが決めることだから',code:'SC',e:1,resp:['……ふーん。'],rt:'NEU',next:'R3'},
-  {t:'ゲームは、1日何時間くらいやってるの？',code:'CQ',e:0,resp:['……別に。'],rt:'NEU',next:'R3'},
-  {t:'やめろとは言わないけど、少しは減らしたほうがいいと思うよ',code:'PE',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['ほら、結局そうじゃん。'],rt:'DIS',next:'X',ret:'R3'}]},
- R3:{talk:'ST',frag:'s1',lines:['……チームのやつらとは、毎晩通話してるんで。','学校のやつらより、よっぽど話が合う。'],ch:[
-  {t:'チームは、何人でやってるの？',code:'CQ',e:0,resp:['……5人。'],rt:'NEU',next:'R4'},
-  {t:'毎晩、通話してるんだね',code:'SR',e:0,frag:'s2',resp:['……うん。オレがいないと、ランク落ちるし。'],rt:'ST',next:'R4'},
-  {t:'ネットの友達もいいけど、学校の友達も大事だよ',code:'RR',note:'「〜のためにも、〜すべき」という道徳的な説教です。罪悪感で動かそうとすると、相手は身構えます。',e:-1,resp:['……わかってないな。'],rt:'DIS',next:'X',ret:'R4'}]},
- R4:{talk:null,stall:true,lines:[{t:'（会話が、途切れた）'}],ch:[
-  {t:'通話が、楽しみなんだね',code:'SR',e:0,resp:['……まあ。'],rt:'NEU',next:'R4b'},
-  {t:'ここでは、あんまり話したくないよね',code:'CR',e:0,resp:['……別に。'],rt:'NEU',next:'R4b'},
-  {t:'チームでやってて、どんなときがいちばんいい？',code:'OQ',e:1,frag:'s3',resp:['……オレの指示で、勝てたとき。','学校だと、そういうのないし。'],rt:'ST',next:'R5'}]},
- R4b:{talk:null,stall:true,lines:[{t:'（レンさんは、またスマホに目を落とした）'}],ch:[
-  {t:'「まあ」って感じなんだね',code:'SR',e:0,resp:['……。'],rt:'NEU',next:'END_normal'},
-  {t:'何時くらいまで、やってるの？',code:'CQ',e:0,resp:['……覚えてない。'],rt:'NEU',next:'END_normal'},
-  {t:'今、いちばん困ってることって、何かある？',code:'OQ',e:1,frag:'c1',resp:['……朝、起きれない。遅刻、やばい。'],rt:'CT',next:'R6'}]},
- R5:{talk:'CT',frag:'c1',lines:['……でも、毎晩3時とかまでやってるから、朝マジで起きれない。'],ch:[
-  {t:'朝、起きれないんだね',code:'SR',e:0,resp:['……うん。遅刻、もう12回くらいしてる。'],rt:'CT',next:'R6'},
-  {t:'睡眠は、何時間くらい？',code:'CQ',e:0,resp:['……4時間とか。'],rt:'NEU',next:'R6'},
-  {t:'睡眠は、最低でも7時間は取らないとね',code:'AD',note:'許可を得ないままの情報提供です。「お伝えしてもいいですか」と許可を求め、伝えたあとに相手の受け止めを聞きましょう。',e:-1,resp:['……知ってるし。'],rt:'DIS',next:'X',ret:'R6'}]},
- R6:{talk:'NEU',lines:['……このままだと、留年するかもって、担任に言われた。'],ch:[
-  {t:'そう言われて、どう思った？',code:'OQ',e:1,frag:'v1',resp:['……バスケ部のやつらと、一緒に卒業したい。','……部活、辞めちゃったけど。'],rt:'CT',next:'Rk'},
-  {t:'留年するかもって、言われたんだ',code:'SR',e:0,resp:['……うん。'],rt:'NEU',next:'Rk'},
-  {t:'留年したら、お母さん悲しむよ',code:'PE',note:'家族の側に立つ言い方です。相手には「結局、家族と同じ側の人だ」と映り、本人の話が聞けなくなります。',e:-1,resp:['……あいつは関係ない。'],rt:'DIS',next:'X',ret:'Rk'}]},
- Rk:{talk:'NEU',lines:['……部活、辞めたんだよね。2年の春に。'],ch:[
-  {t:'辞めたときのこと、よかったら聞かせて',code:'OQ',e:1,keyMin:4,key:'k5',resp:['……ケガして。','チームの足、引っぱりたくなかったから。'],rt:'CT',respLow:['……別に。いろいろ。'],next:'AFF'},
-  {t:'辞めたこと、まだ少し引っかかってるんだね',code:'CR',e:1,resp:['……まあ。今は、ゲームのほうが楽しいし。'],rt:'ST',next:'AFF'},
-  {t:'部活は、何部だったの？',code:'CQ',e:0,resp:['……バスケ。'],rt:'NEU',next:'AFF'}]},
- AFF:{aff:true,need:'k5',lines:[{t:'（ここで、レンさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'今日ちゃんとここに来てくれただけで、すごいと思うよ',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。',resp:['……来させられただけだし。'],rt:'NEU',next:'R7'},
-  {t:'レンさんは、話したくない中でも、留年のことを自分の言葉で話してくれたね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['……別に。'],respOk:['……別に。','……まあ、ほんとのことだし。'],rt:'NEU',next:'R7'},
-  {t:'レンさんは、部活を辞めても、仲間思いなんだね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……まあ。','……あいつら、いいやつだし。'],respNo:['……は？ 仲間とか、関係ないし。'],rtNo:'DIS',rt:'CT',next:'R7'}]},
- R7:{butIf:'CT',alt:'……夜にログインしないと、チームから外される。',talk:'ST',frag:'s4',lines:['……でも、夜にログインしないと、チームから外される。'],ch:[
-  {t:'ログインしないと、外される',code:'SR',e:0,resp:['……うん。外されたら、終わり。'],rt:'ST',next:'R8'},
-  {t:'チームの人たちに、事情は話せないの？',code:'CQ',e:0,resp:['……無理。'],rt:'NEU',next:'R8'},
-  {t:'ゲームの仲間なんて、また見つかるよ',code:'RR',note:'根拠のない気休めです。相手の迷いや不安を受け止めないまま、通り過ぎてしまいます。',e:-1,resp:['……は？'],rt:'DIS',next:'X',ret:'R8'}]},
- R8:{talk:'NEU',lines:['……先生は、どうしたらいいと思う？'],ch:[
-  {t:'思いつくことはあるけど、まずレンさんの考えを聞きたいな。今日の話を、ちょっと整理させて',code:'SC',e:1,resp:['……いいけど。'],rt:'NEU',next:'SUM'},
-  {t:'夜は、何時まで起きてるの？',code:'CQ',e:0,resp:['……3時。'],rt:'NEU',next:'SUM'},
-  {t:'じゃあ、平日は12時までって約束しよう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……はいはい。'],rt:'NEU',next:'END_hollow'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'一緒に卒業するために、何か一つやってみるとしたら、何がある？',code:'OQ',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'じゃあ、今日の話、お母さんにも伝えておくね',code:'RU',note:'結論を急ぐ締めくくりです。迷いが残っているうちに結論を求めると、関わりが少し下がります。本人が自分の言葉で次の一歩を語れる問いかけを。',e:-1,resp:['……え、それは、ちょっと。'],rt:'NEU',next:'END_final'},
-  {t:'平日は、12時にはやめよう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……はいはい。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……もう帰っていい？'],ch:[
-  {t:'嫌な気持ちにさせちゃって、ごめん。ここでは、レンさんの話を聞きたいんだ',code:'SC',e:0,resp:['……別に。……いいけど。'],rt:'NEU',next:'RET'},
-  {t:'……学校は、楽しい？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……別に。'],rt:'NEU',next:'RET'},
-  {t:'帰ってもいいけど、困るのはレンさんだよ',code:'PE',note:'この言い方は、相手には警告や脅しとして届きます。不安で人を動かそうとすると、反発や不協和が生まれます。',e:-1,resp:['……はいはい。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……うん。','……一緒に卒業、したいんだよね。マジで。'],3:['……まあ、そんな感じ。'],lo:['……知らない。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'0時50分のアラーム',sfx:'true',lines:[{n:'レン',t:'平日は1時に落ちる。0時50分にアラームかける。チームにも、先に言っとく。'},{t:'1か月後。レンさんは、ひとりで外来に来た。'},{n:'レン',t:'遅刻、2回だけ。'},{t:'フードは、かぶっていなかった。'}],point:'説得をせず、自律性を尊重し続けたことで、レンさん自身の「一緒に卒業したい」が出てきました。'},
-  GOOD:{kind:'GOOD END',name:'考えてみる',sfx:'good',lines:[{n:'レン',t:'……平日は1時、とか。ちょっと考えてみる。'},{t:'2週間後。「1時に落ちたの、3回くらい」'}],point:'青年期の面接では、小さな自己決定そのものが前進です。'},
-  normal:{kind:'NORMAL END',name:'気が向いたら',sfx:'good',lines:[{t:'レンさんは、フードをかぶったまま帰っていった。'},{t:'でも、次の予約の紙は、ポケットにしまっていった。'}],point:'関係は切れていません。次の面接への橋はかかっています。'},
-  hollow:{kind:'BAD END',name:'守られない約束',sfx:'bad',lines:[{t:'「12時まで」の約束は、その夜に破られた。'},{t:'母親との喧嘩が、また増えた。'}],point:'大人が決めたルールは、青年の自律性とぶつかります。'},
-  door:{kind:'BAD END',name:'閉じたフード',sfx:'bad',lines:[{t:'母親から「本人が行かないと言っています」と電話があった。'}],point:'大人の正論や親の心配を持ち込むと、青年はすぐに心を閉ざします。'}}
-};
-
-/* ============ 裏ステージ：睡眠薬（ミズキ） ============ */
-const AR_BAD='増幅した聞き返しを重ねると、皮肉やからかいに聞こえます。増幅した聞き返しは、ここぞという場面で、間をあけて使いましょう。';
-const S6={
- frags:{
-  s1:{t:'眠れないから、飲んでいるだけ',k:'ST'},
-  s2:{t:'市販薬だから、問題ない',k:'ST'},
-  s3:{t:'親に監視されるのが、とにかく嫌',k:'ST'},
-  c1:{t:'前より効きにくくなってきたのが、気持ち悪い',k:'CT'},
-  c2:{t:'昼間ぼーっとして、バイトでミスが増えた',k:'CT'},
-  c3:{t:'前は、薬を飲まなくても眠れていた',k:'CT'},
-  v1:{t:'自分のことは自分で決めて、一人暮らしがしたい',k:'V'},
-  x1:{t:'母親は、薬をやめてほしいと思っている',k:'X',why:'母親の考えで、本人の動機ではありません'},
-  x2:{t:'ドラッグストアで、普通に買える',k:'X',why:'事実の情報で、本人の気持ちではありません'}},
- decoys:['x1','x2'],
- nodes:{
- P1:{talk:'ST',frag:'s1',lines:[{t:'（ミズキさんは、母親に背中を押されて、しぶしぶ椅子に座った）'},'……親が大げさなんだよ。','眠れないから、飲んでるだけだし。'],ch:[
-  {t:'眠れないから、飲んでいるだけ',code:'SR',e:0,resp:['そう。別に、おかしなことしてない。'],rt:'ST',next:'P2'},
-  {t:'じゃあ、ここに来る理由なんて、何ひとつないんですね',code:'AR',e:1,resp:['……いや、何ひとつってわけじゃないけど。','親がうるさいし、まあ……一応。'],rt:'CT',next:'P2'},
-  {t:'睡眠薬を毎日飲むのは、体によくないですよ',code:'PE',note:'理由を並べて説得する言い方です。変わる理由は、こちらが示すより本人に語ってもらうほうが力になります。',e:-1,resp:['……ほら。結局そういう話。'],rt:'DIS',next:'X',ret:'P2'}]},
- P2:{talk:'ST',frag:'s2',lines:['市販薬だよ？ ドラッグストアで普通に売ってるやつ。','捕まるわけでもないし、何が問題なの？'],ch:[
-  {t:'普通に売っているものだから、問題はない',code:'SR',e:0,resp:['そう。みんな飲んでるし。'],rt:'ST',next:'P3'},
-  {t:'市販薬なら、まったく心配はいらない',code:'AR',e:1,frag:'c1',resp:['……まったくってことは、ないけど。','最近、前より効きにくくなってきたのは、ちょっと気持ち悪い。'],rt:'CT',next:'P3'},
-  {t:'市販の睡眠薬でも、依存が起こることがあるんですよ',code:'AD',note:'許可を得ないままの情報提供です。「お伝えしてもいいですか」と許可を求め、伝えたあとに相手の受け止めを聞きましょう。',e:-1,resp:['……知ってる。ネットで散々見た。'],rt:'DIS',next:'X',ret:'P3'}]},
- P3:{talk:'ST',frag:'c2',lines:['昼間は、ちょっとぼーっとするけどね。','バイトでミスしても、別にクビになったわけじゃないし。'],ch:[
-  {t:'クビになったわけじゃない',code:'SR',e:0,resp:['そう。まだ大丈夫。'],rt:'ST',next:'P4'},
-  {t:'ミスが出ていることは、自分でも少し気になっている',code:'CR',e:1,resp:['……まあ。店長に、最近どうしたのって言われた。'],rt:'CT',next:'P4'},
-  {t:'ミスが増えているなら、薬の影響を考えないと',code:'RR',note:'相手の言い分に反論する言い方です。反論されると、人は自分の言い分を守ろうとします。まずは聞き返して受け止めましょう。',e:-1,resp:['……薬のせいにしないでよ。'],rt:'DIS',next:'X',ret:'P4'}]},
- P4:{talk:'ST',frag:'s3',lines:['……親がさ、いちいち部屋のごみ箱まで見るんだよ。','薬の箱がないか、チェックしてるの。マジで無理。'],ch:[
-  {t:'部屋まで、チェックされている',code:'SR',e:0,resp:['そう。子ども扱い。'],rt:'ST',next:'P5'},
-  {t:'親御さんの言うことなんて、何ひとつ聞く価値はない',code:'AR',e:1,resp:['……いや、そこまでじゃないけど。','心配してるのは、分かってる。……うざいけど。'],rt:'CT',next:'P5'},
-  {t:'親御さんは、心配してくれているんですよ',code:'PE',note:'家族の側に立つ言い方です。相手には「結局、家族と同じ側の人だ」と映り、本人の話が聞けなくなります。',e:-1,resp:['……先生も、親の味方なんだ。'],rt:'DIS',next:'X',ret:'P5'}]},
- P5:{talk:'ST',lines:['……別に、やめようと思えばやめられるし。'],ch:[
-  {t:'やめようと思ったときのこと、よかったら聞かせてください',code:'OQ',e:1,keyMin:3,key:'k6',resp:['……先月、自分で減らそうとしたことはある。','3日で、眠れなくて戻ったけど。'],rt:'CT',respLow:['……別に。そのうちね。'],next:'AFF'},
-  {t:'やめようと思えば、やめられる',code:'SR',e:0,resp:['そう。まだ本気出してないだけ。'],rt:'ST',next:'AFF'},
-  {t:'薬がなくても、今夜からでもぐっすり眠れる',code:'AR',e:1,resp:['……それは、無理かも。','やめたら、たぶん眠れない。'],rt:'CT',next:'AFF'}]},
- AFF:{aff:true,need:'k6',lines:[{t:'（ここで、ミズキさんの強みを認める言葉をかけたい。どの是認がいちばん合っているだろう？）'}],ch:[
-  {t:'今日ちゃんと来てくれたことを、すばらしいと思います',code:'AFp',type:'praise',e:0,note:'これは主語が面接者になる称賛です。「（私は）〜と思います」と、面接者の評価を伝えています。是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。',resp:['……来させられただけだし。'],rt:'NEU',next:'P6'},
-  {t:'ミズキさんは、言いたくないことも、今日ここで話してくれていますね',code:'AFs',type:'simple',e:0,note:'本人の努力や行為、意図に触れる単純な是認です。その奥にある、変わらない強みや人柄まで言葉にすると、是認はもっと深く届きます。',resp:['……まあ。'],respOk:['……まあ。','黙ってても、帰れないし。'],rt:'NEU',next:'P6'},
-  {t:'ミズキさんは、自分のことは、自分で何とかしようとする人なんですね',code:'AF',type:'complex',e:1,noteNo:'本人がまだ語っていないことを根拠にした是認は、空振りになります。是認は、本人が実際に話したことに基づけましょう。手元の情報が少ないときは、単純な是認の方が安全です。',resp:['……そうだよ。人に決められるの、嫌なの。'],respNo:['……は？ 何を見て、そう思うの。'],rtNo:'DIS',rt:'CT',next:'P6'}]},
- P6:{talk:'CT',lines:['……本当は、早く家を出たいんだよね。','親に口出しされない生活が、したい。'],ch:[
-  {t:'どんな一人暮らしをしてみたいですか？',code:'OQ',e:1,frag:'v1',resp:['……バイトで貯めて、好きな部屋借りて。','誰にも何も言われずに、自分のことは自分で決めたい。'],rt:'CT',next:'P7'},
-  {t:'家を出たい',code:'SR',e:0,resp:['うん。お金ないけど。'],rt:'NEU',next:'P7'},
-  {t:'それなら、まず薬をやめるところからですね',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……ほら、結局そこにつなげる。'],rt:'DIS',next:'X',ret:'P7'}]},
- P7:{butIf:'CT',alt:'……薬がないと眠れないし。どうしようもないじゃん。',talk:'ST',stall:true,lines:[{t:'（話が、同じところを回りはじめている）'},'……でも、薬がないと眠れないし。どうしようもないじゃん。'],ch:[
-  {t:'どうしようもない',code:'SR',e:0,resp:['……そう。'],rt:'ST',next:'P7b'},
-  {t:'薬がなければ、もう一生眠れない',code:'AR',e:1,frag:'c3',resp:['……一生ってことは、ないと思うけど。','前は、飲まなくても寝てたし。'],rt:'CT',next:'P8'},
-  {t:'薬を飲みはじめる前は、どんなふうに眠っていましたか？',code:'OQ',e:1,frag:'c3',resp:['……前は、普通に寝てた。','バイトで夜型になってから、かな。'],rt:'CT',next:'P8'}]},
- P7b:{talk:null,stall:true,lines:[{t:'（ミズキさんは、スマホを見はじめた）'}],ch:[
-  {t:'眠れないのは、つらいですね',code:'SR',e:0,resp:['……もう帰っていい？'],rt:'NEU',next:'END_normal'},
-  {t:'今夜も、飲む予定ですか？',code:'CQ',e:0,resp:['……そうだけど。もういい？'],rt:'NEU',next:'END_normal'},
-  {t:'最後にひとつ。一人暮らしを始めたら、夜はどんなふうに過ごしていたいですか？',code:'OQ',e:1,frag:'c3',resp:['……ちゃんと寝て、ちゃんと起きて。','前は、飲まなくても寝てたんだよね。'],rt:'CT',next:'P8'}]},
- P8:{talk:'NEU',lines:['……で、先生は結局、やめろって言いたいんでしょ。'],ch:[
-  {t:'どうするかを決めるのは、ミズキさんです。その前に、今日のお話を一緒に整理させてもらえますか',code:'SC',e:1,resp:['……まあ、いいけど。'],rt:'NEU',next:'SUM'},
-  {t:'今日の話、親御さんにも伝えていいですか？',code:'CQ',e:0,resp:['……ダメ。'],rt:'NEU',next:'SUM'},
-  {t:'正直に言うと、やめたほうがいいと思います',code:'PE',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-1,resp:['……ほらね。'],rt:'DIS',next:'X',ret:'SUM'}]},
- KEY:{talk:null,lines:[],ch:[
-  {t:'今日は、何も決めなくていいです。よければ、また話を聞かせてもらえませんか？',code:'SC',e:0,resp:[],rt:null,next:'END_final'},
-  {t:'少しは、やめる気になりましたか？',code:'RU',note:'結論を急ぐ締めくくりです。迷いが残っているうちに結論を求めると、関わりが少し下がります。本人が自分の言葉で次の一歩を語れる問いかけを。',e:-1,resp:['……なってない。'],rt:'NEU',next:'END_final'},
-  {t:'今日から、飲む量を半分にしてみましょう',code:'SG',note:'本人の考えを聞く前の助言・提案です。計画は、まず本人に「どうしたいか」を聞いてから一緒に立てましょう。',e:-2,resp:['……はいはい。'],rt:'NEU',next:'END_hollow'}]},
- X:{talk:'DIS',lines:['……もういい。説教しか言わないじゃん。'],ch:[
-  {t:'不快な気持ちにさせてしまい、すみませんでした。ミズキさんの考えを聞かせてください',code:'SC',e:0,resp:['……少しだけなら。'],rt:'NEU',next:'RET'},
-  {t:'……ところで、何時ごろ寝ていますか？',code:'CQ',e:0,note:'不協和のサインを見過ごして質問を続けると、関係は修復されません。',resp:['……話そらさないでよ。'],rt:'NEU',next:'RET'},
-  {t:'心配して、言っているんです',code:'PE',note:'「あなたのため」と自分の正しさを主張する言い方です。不協和の場面では、正しさより関係の修復を優先しましょう。',e:-1,resp:['……もう来ない。'],rt:'DIS',next:'END_door'}]},
- },
- sumReact:{4:['……うん。','人に決められるんじゃなくて、自分で決めたい。……薬のことも、かな。'],3:['……まあ、そんな感じ。'],lo:['……全然ちがう。']},
- ends:{
-  TRUE:{kind:'TRUE END',name:'来週も、来てやってもいい',sfx:'true',lines:[{n:'ミズキ',t:'……やめるとかは、まだ分かんない。'},{n:'ミズキ',t:'でも……来週も、来てやってもいいよ。'},{t:'帰りぎわ、ミズキさんは母親より先に、次の予約票を受け取った。'}],point:'「やめる」とは言っていません。それでも、自分で決めたいという思いと、薬への小さな違和感が、ミズキさん自身の言葉で語られました。'},
-  GOOD:{kind:'GOOD END',name:'考えとく',sfx:'good',lines:[{n:'ミズキ',t:'……まあ、考えとく。'},{t:'2週間後。ミズキさんは、ひとりで外来に来た。'}],point:'前熟考期の面接では、また来てくれること自体が大きな一歩です。'},
-  normal:{kind:'NORMAL END',name:'親の付き添い',sfx:'good',lines:[{t:'ミズキさんは、母親に連れられて帰っていった。'},{t:'次の予約も、母親が取った。'}],point:'関係は途切れていませんが、本人の言葉で変わる理由が語られる前に面接が終わりました。'},
-  hollow:{kind:'BAD END',name:'やめます、やめます',sfx:'bad',lines:[{n:'ミズキ',t:'はいはい、やめます、やめます。'},{t:'その夜も、ミズキさんの部屋の明かりは、遅くまで消えなかった。'}],point:'前熟考期の人に計画を示すと、言葉だけの約束になります。まずは迷いを育てることから。'},
-  door:{kind:'BAD END',name:'説教はもういい',sfx:'bad',lines:[{n:'ミズキ',t:'……もう来ない。'},{t:'次の予約の日、ミズキさんは来なかった。'}],point:'前熟考期の人は、説得や情報提供にとくに強く反発します。'}}
-};
-
-/* ===== 技法コード ===== */
-const CODE={
-  SR:{l:'単純な聞き返し',c:'g'},CR:{l:'複雑な聞き返し',c:'g'},OQ:{l:'開かれた質問',c:'g'},SC:{l:'協働・自律性の尊重',c:'g'},
-  CQ:{l:'閉じた質問',c:'y'},
-  PE:{l:'MI不一致',c:'r'},CL:{l:'MI不一致',c:'r'},RU:{l:'MI不一致',c:'r'},AR:{l:'増幅した聞き返し',c:'g'},RR:{l:'MI不一致',c:'r'},AD:{l:'MI不一致',c:'r'},SG:{l:'MI不一致',c:'r'},
-  AF:{l:'複雑な是認',c:'g'},AFs:{l:'単純な是認',c:'y'},AFp:{l:'称賛',c:'y'}};
-const STALL='行き詰まった場面で聞き返しを重ねても、話は同じところを回ります。視点を変える開かれた質問で、前に進めましょう。';
-
-/* ===== ステージ設定 ===== */
+{
+const SUB={C:{C:'コミットメント',A:'活性化',T:'段階を踏む'},D:{D:'願望',A:'能力',R:'理由',N:'必要'}};
+const TYPE={D:'準備CT',C:'実行CT',S:'維持トーク'};
+const TAGC={D:'tD',C:'tC',S:'tS'};
 const STAGES=[
- {no:1,qline:'……なんか、質問ばっかりだね。',data:S1,theme:'禁煙',name:'クロダ',diff:1,start:'K1',startE:2,missMax:9,
-  focus:'MIの基本：聞き返し・開かれた質問・協働',
-  desc:'54歳・配車係。1日20本を35年。健診で指摘され、奥さんにうながされて来院。',
-  look:{base:'m',hair:'#3d3d42',streak:true,mustache:true,clothes:'#4f6b52'},room:{wall:'#284858',poster:'nosmoke'},
-  intro:['ここは、とある内科クリニックの外来。','今日の患者さんは クロダさん、54歳。運送会社で配車の仕事をしている。','1日20本を35年。健診で血圧と肺機能を指摘され、奥さんにうながされて来院した。','（クロダさんが、腕を組んで座っている）']},
- {no:2,qline:'……なんだか、取り調べみたいね。',data:S2,theme:'運動',name:'フジタ',diff:2,start:'F1',startE:2,missMax:9,
-  focus:'単純な聞き返しと複雑な聞き返し・行き詰まりでの質問',
-  desc:'62歳・スーパーのパート。2型糖尿病。主治医から運動をすすめられている。',
-  look:{base:'f',hair:'#6e625e',glasses:true,clothes:'#b46a82'},room:{wall:'#4a3f5a',poster:'walk'},
-  intro:['内科クリニックの糖尿病外来。','フジタさん、62歳。スーパーでパートをしている。','HbA1cは7.8%。主治医からは、何度も運動をすすめられてきた。','（フジタさんが、困ったように笑っている）']},
- {no:3,qline:'……これ、尋問ですか？',data:S3,theme:'飲酒',name:'ミナミ',diff:3,start:'M1',startE:2,missMax:1,
-  focus:'チェンジトークを拾っても、維持トークは消えない',
-  desc:'47歳・営業課長。健診でγ-GTP 180。産業医面談に呼ばれた。',
-  echo:{pat:[0,0,1],lines:['……まあ、付き合いの酒は、どうしようもないですけどね。','とはいえ、飲まないと眠れないのは変わらないんですよ。','……まあ、酒が好きなのは事実ですけど。']},
-  look:{base:'m',hair:'#222226',glasses:true,clothes:'#2f3d63',tie:true},room:{wall:'#3a4a3a',poster:'board'},
-  intro:['会社の健康管理室。あなたは産業医だ。','ミナミさん、47歳。営業部の課長。','健診でγ-GTPが180。保健師にうながされて、面談に来た。','ここからは、チェンジトークを拾っても、維持トークはなかなか消えない。あせらずに。','（ミナミさんが、腕時計をちらりと見た）']},
- {no:4,qline:'……質問ばかりで、疲れました。',data:S4,theme:'服薬',name:'ハルト',diff:4,start:'H1',startE:2,missMax:1,
-  focus:'治療者の思いが出やすい場面で、本人の価値を見つける',
-  desc:'28歳・事務職。統合失調症で通院中。3年前に入院歴。薬をやめたいと言う。',
-  echo:{pat:[0,1],lines:['……でも、やっぱり薬は嫌なんです。','体重のことを考えると、飲みたくなくなるんですけど。','眠気だけは、どうにもならないんですよね。','……薬に頼ってる自分が、嫌なんです。']},
-  look:{base:'m',hair:'#3a2a22',bangs:true,clothes:'#6b6f7a'},room:{wall:'#2f4f5f',poster:'calendar'},
-  intro:['精神科外来。','ハルトさん、28歳。事務の仕事をしている。','統合失調症で通院して3年。発症したときに一度、入院した。最近は落ち着いている。','（ハルトさんは、診察室に入るなり、うつむいた）']},
- {no:5,qline:'……質問ばっか。',data:S5,theme:'ゲーム',name:'レン',diff:5,start:'R1',startE:2,missMax:0,
-  focus:'寡黙な相手への聞き返しと質問',
-  desc:'17歳・高校2年。夜通しのオンラインゲーム。母親に連れられて来た。',
-  echo:{pat:[1,1,0],lines:['……でも、チームは抜けたくない。','……まあ、ゲームはやめないけど。','……夜しか、みんないないし。','……別に、今のままでもいい気もするけど。']},
-  look:{base:'m',hair:'#3b3b6e',hood:true,bangs:true,clothes:'#3b3b6e'},room:{wall:'#3a3a4a',poster:'none'},
-  intro:['思春期外来。','レンさん、17歳。高校2年生。','夜通しのオンラインゲームで、遅刻が増えている。母親に連れられて来た。','母親は「よろしくお願いします」と言って、待合室に戻った。']},
-
- {no:6,label:'裏ステージ',hidden:true,qline:'……質問ばっかり。取り調べ？',data:S6,theme:'睡眠薬',name:'ミズキ',diff:5,start:'P1',startE:1,trueE:4,goodE:3,maxE:4,missMax:0,
-  focus:'前熟考期：維持トークに付き合い、増幅した聞き返しを使いこなす',
-  desc:'23歳・アルバイト。市販の睡眠薬を毎晩飲んでいる。母親に連れられて来た。',
-  echo:{pat:[1],lines:['……でも、やめる気はないけどね。','……まあ、別に困ってないけど。','……親が大げさなだけだし。']},
-  look:{base:'f',hair:'#3a2a3a',clothes:'#5a7a8a'},room:{wall:'#2f3f4a',poster:'none'},
-  intro:['精神科外来。','ミズキさん、23歳。コンビニでアルバイトをしている。','市販の睡眠薬を、毎晩飲んでいる。心配した母親に連れられて来た。','本人は、問題だとは思っていないようだ。']},
+{id:'smoke',name:'ステージ1　喫煙',who:'佐藤さん（52歳・会社員）',goal:'禁煙',info:'1日20本。健診で医師から禁煙を勧められた。',
+ amb:'やめたほうがいいのはわかってる。でも、吸ってる時間だけがホッとできるんだよね。',top:'……よし、一度やってみようかな。',
+ C:['C:来週の月曜からやめます','C:今度こそ禁煙すると決めた','A:禁煙外来に行ってみるつもり','A:パッチを試す気はあります','T:昨日は1本も吸わなかった','T:ライターを全部捨てた','T:禁煙外来を予約しました','T:本数を10本に減らした'],
+ D:['D:できればやめたいんだよね','D:タバコのない生活がいいな','A:前に1か月やめられた','A:本気出せばやめられるかも','R:孫の前で吸いたくない','R:お金がもったいないし','N:このままじゃまずいと思う','N:やめなきゃいけないよな'],
+ hC:['A:吸わない日を作ってみる気はある','T:今朝は1本目を我慢した'],hD:['D:やめられたらいいんだけど','A:やろうと思えばやれる','N:そろそろ本気でやめないと'],
+ S:['吸ってる時だけホッとする','やめたら太るし','今はやめる時期じゃない','どうせまた失敗するよ','親父も吸ってて長生きした','仕事のストレスで無理','20本くらい普通でしょ']},
+{id:'alcohol',name:'ステージ2　飲酒',who:'鈴木さん（45歳・営業職）',goal:'節酒',info:'毎晩ビール2缶と焼酎。肝機能の数値を指摘された。',
+ amb:'数値が悪いのは気になってる。でも晩酌がないと、1日が終わった気がしないんだ。',top:'……平日だけでも減らしてみるか。',
+ C:['C:平日は飲まないと決めた','C:今日からビールは1本まで','A:休肝日をつくる準備はできた','A:ノンアルを試してみる気はある','T:先週は休肝日を2日作った','T:家の焼酎を片付けました','T:飲み会は1次会で帰った','T:飲んだ量を記録し始めた'],
+ D:['D:酒を減らしたい気持ちはある','D:朝すっきり起きたいなあ','A:減らすくらいならできそう','A:出張中は飲まずにいられた','R:家族に心配かけたくない','R:仕事でミスしたくない','N:減らさないとまずいよね','N:数値を下げなきゃ'],
+ hC:['A:休肝日をつくってもいいかな','T:昨日はノンアルにした'],hD:['D:飲まずに過ごせたらいいな','A:減らそうと思えば減らせる','N:本当に減らさないとね'],
+ S:['晩酌だけが楽しみなんで','付き合いで断れない','飲まないと眠れない','みんなこれくらい飲んでる','今は減らす気はない','酒で困ったことはない','ストレス解消には酒だよ']},
+{id:'exercise',name:'ステージ3　運動',who:'高橋さん（38歳・事務職）',goal:'運動習慣',info:'在宅勤務で1日の歩数は2000歩ほど。健診で体重を指摘された。',
+ amb:'体を動かしたほうがいいのはわかる。でも平日はクタクタで、休みの日は寝ていたい。',top:'……朝ちょっと歩くくらいなら、やってみようかな。',
+ C:['C:毎朝15分歩くと決めた','C:週2回ジムに行きます','A:ウォーキングを始める気はある','A:明日から階段を使うつもり','T:昨日は一駅歩いて帰った','T:運動靴を買いました','T:ジムの体験に申し込んだ','T:今週3回ストレッチした'],
+ D:['D:もっと体を動かしたいな','D:やせて服を楽しみたい','A:歩くくらいならできるかも','A:学生時代は走れてた','R:子どもと公園で遊びたい','R:健診の数値を良くしたい','N:運動しないとまずいよね','N:何かしなきゃとは思う'],
+ hC:['A:歩いてみてもいいかな','T:今日は階段を使った'],hD:['D:毎朝歩けたらいいな','A:時間を作ればできる','N:さすがに動かないとね'],
+ S:['休みの日は寝ていたい','運動は昔から苦手','時間がまったくない','どうせ続かないし','膝が痛くなりそう','別に今困ってない','疲れて何もできない']},
+{id:'meds',name:'ステージ4　服薬',who:'田中さん（28歳）',goal:'服薬の継続',info:'統合失調症で通院中。最近、薬をやめたい気持ちが強くなっている。',
+ amb:'薬を飲むと眠くて体が重い。でも、入院したときみたいになるのはもう嫌なんだ。',top:'……眠気のことを相談しながら、続けてみるよ。',
+ C:['C:毎晩忘れずに飲みます','C:薬は続けると決めた','A:注射の薬も試す気はある','A:副作用を先生に相談するつもり','T:この1週間毎日飲めた','T:お薬カレンダーを買った','T:飲む時間にアラームをかけた','T:眠気のことを先生に話した'],
+ D:['D:再発はしたくないな','D:仕事に戻りたいんだ','A:朝なら忘れずに飲めそう','A:前は半年飲み続けられた','R:家族を安心させたい','R:入院はもうしたくない','N:飲んだほうがいいんだろうね','N:続けなきゃとは思う'],
+ hC:['A:飲み続けてみてもいいかな','T:昨日も忘れずに飲んだ'],hD:['D:元気でいられたらいいな','A:アラームがあれば飲める','N:やっぱり続けないとね'],
+ S:['薬を飲むと眠くなる','もう治ったと思う','一生飲むなんて嫌だ','飲まなくても平気だった','太るのが嫌なんだ','薬に頼りたくない','飲み忘れても大丈夫']}
 ];
-const ORDER=['TRUE','GOOD','normal','hollow','door'];
+const DIFF={easy:{name:'やさしい',sp:.75,hint:true},normal:{name:'ふつう',sp:1},hard:{name:'むずかしい',sp:1.2,tricky:true}};
+const RIVALS=[['雪山の達人',56],['ベテラン面接者',64],['中堅スタッフ',74],['新人研修生',86],['正したい反射くん',105]];
+const ZONES=[{n:'引き出す',tip:'準備チェンジトークを引き出して山頂へ',c:'#5fb4e8'},{n:'決断',tip:'',c:'#ffd23f'},{n:'計画する',tip:'実行CTで加速。C・A・Tをそろえるとターボ',c:'#ff9d1f'}];
+const UPR=10;
+const POS={D:1,C:1};
+const W=480,H=640,LX=[-158,0,158],GAP=300,START=700,DNR=16;
+let HOR=150,CH=420;const Z0=820,ZMAX=3400,PYS=540;
+const setHor=h=>{HOR=h;CH=570-h};
+const prj=(x,z)=>{const s=Z0/(Math.max(z,-Z0*.9)+Z0);return {x:240+x*s,y:HOR+CH*s,s}};
+const SPU=[0,60,80,100,120,140,160],SPD=[0,90,120,150,185,220,260];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const bestKey=id=>'ctdh2-'+id+'-'+diff;
+const best=id=>{const v=store.get(bestKey(id));return v?+v:null};
+const FONT='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif';
+let mode='title',g=null,stIdx=0,last=0,diff=store.get('ctdh-diff')||'normal';if(!DIFF[diff])diff='normal';
 
-/* ===== 状態・保存 ===== */
-let S=null,ST=null,save={ends:{},all:false};
-function loadSave(){try{const d=JSON.parse(localStorage.getItem('miq-v3')||'null');if(d&&d.ends)save=d}catch(e){}}
-function writeSave(){try{localStorage.setItem('miq-v3',JSON.stringify(save))}catch(e){}}
-function endsOf(no){return save.ends['s'+no]||[]}
-function cleared(no){return endsOf(no).includes('TRUE')}
-function allComplete(){return STAGES.filter(s=>!s.hidden).every(s=>(s.order||ORDER).every(k=>endsOf(s.no).includes(k)))}
-function unlocked(no){if(no===6)return save.all||allComplete();return save.all||no===1||cleared(no-1)}
-function lab(s){return s.label||('ステージ'+s.no)}
-function newState(){return{e:ST.startE,ct:0,st:0,dis:0,log:[],frags:[],affOK:false,miss:0,sum:null,ret:null,inStall:false,ctResp:0,echoI:0,mood:'neu',busy:false,flags:{},keys:[],q:0,r:0,turn:0,qOver:false}}
+/* ---------- 音 ---------- */
+const AU={c:null,on:store.get('ctdh-snd')!=='off',step:0,next:0};
+function auInit(){
+  if(AU.c){if(AU.c.state==='suspended')AU.c.resume().catch(()=>{});return}
+  try{AU.c=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const c=AU.c;AU.m=c.createGain();AU.m.gain.value=AU.on?.55:0;AU.m.connect(c.destination);
+  const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.nb=b;
+  const src=c.createBufferSource();src.buffer=b;src.loop=true;AU.wf=c.createBiquadFilter();AU.wf.type='bandpass';AU.wf.frequency.value=500;AU.wf.Q.value=.7;
+  AU.wg=c.createGain();AU.wg.gain.value=0;src.connect(AU.wf);AU.wf.connect(AU.wg);AU.wg.connect(AU.m);src.start();
+}
+function tone(f,dur,type,vol,when,slide){if(!AU.c)return;const t=AU.c.currentTime+Math.max(0,when||0),o=AU.c.createOscillator(),gn=AU.c.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+dur);
+  gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(gn);gn.connect(AU.m);o.start(t);o.stop(t+dur+.03)}
+function hiss(dur,vol,freq,when){if(!AU.c)return;const t=AU.c.currentTime+Math.max(0,when||0),s=AU.c.createBufferSource(),f=AU.c.createBiquadFilter(),gn=AU.c.createGain();
+  s.buffer=AU.nb;f.type=freq>3000?'highpass':'lowpass';f.frequency.value=freq;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(gn);gn.connect(AU.m);s.start(t,Math.random());s.stop(t+dur+.03)}
+const mtof=m=>440*2**((m-69)/12);
+const SE={
+  C:()=>[72,76,79,84].forEach((n,i)=>tone(mtof(n),.14,'square',.09,i*.05)),
+  D:()=>{tone(mtof(76),.12,'triangle',.16);tone(mtof(81),.16,'triangle',.12,.06)},
+  D2:()=>tone(mtof(74),.12,'triangle',.1),
+  S:()=>tone(330,.3,'sawtooth',.09,0,.6),
+  good:()=>[79,83,86,91].forEach((n,i)=>tone(mtof(n),.22,'triangle',.14,i*.07)),
+  bad:()=>{tone(200,.4,'square',.1,0,.5);tone(150,.45,'sawtooth',.06,.05,.5)},
+  crash:()=>{hiss(.7,.5,900);tone(160,.5,'square',.12,0,.35)},
+  beep:hi=>tone(hi?880:440,hi?.35:.14,'square',.1),
+  open:()=>{tone(mtof(88),.08,'square',.06);tone(mtof(84),.1,'square',.06,.08)},
+  summit:()=>[67,72,76,79,84].forEach((n,i)=>tone(mtof(n),i===4?.6:.16,'square',.1,i*.11)),
+  goal:()=>[72,72,72,76,79,84,79,84].forEach((n,i)=>tone(mtof(n),i>5?.4:.13,'square',.1,i*.12)),
+  step:()=>hiss(.05,.05,1800),
+  zone:()=>{tone(mtof(84),.18,'triangle',.1);tone(mtof(91),.3,'triangle',.08,.1)}
+};
+const PROG={up:[[45,57,60,64],[41,53,57,60],[48,55,60,64],[43,55,59,62]],down:[[48,60,64,67],[43,55,59,62],[45,57,60,64],[41,53,57,60]]};
+function bgm(){
+  if(!AU.c)return;const c=AU.c;
+  const on=g&&mode==='play'&&g.cd<=0&&g.phase!=='summit';
+  if(AU.wg){const tgt=on&&g.phase==='down'&&g.stun<=0?.02+g.lv*.014:on?.01:0;AU.wg.gain.setTargetAtTime(tgt,c.currentTime,.15);if(g)AU.wf.frequency.setTargetAtTime(400+g.lv*170,c.currentTime,.2)}
+  if(!on){AU.next=c.currentTime+.05;return}
+  const up=g.phase==='up',bpm=(up?92+g.lv*5:118+g.lv*9),sp=60/bpm/2,P=PROG[up?'up':'down'];
+  while(AU.next<c.currentTime+.15){const s=AU.step%32,ch=P[Math.floor(s/8)],w=AU.next-c.currentTime;
+    if(s%4===0)tone(mtof(ch[0]),sp*1.9,'triangle',.2,w);else if(s%4===2)tone(mtof(ch[0]+12),sp*.8,'triangle',.08,w);
+    {tone(mtof(ch[1+s%3]+12),sp*.85,'square',.03,w);
+      if(!up){if(s%2===1)hiss(.04,.05,7000,w);if(s%8===4)hiss(.12,.12,1200,w)}else if(s%4===2)hiss(.04,.035,7000,w)}
+    AU.step++;AU.next+=sp}
+}
+setInterval(bgm,30);
+function setSnd(v){AU.on=v;store.set('ctdh-snd',v?'on':'off');$('sndBtn').textContent='音：'+(v?'ON':'OFF');$('sndBtn').setAttribute('aria-pressed',String(v));if(AU.m)AU.m.gain.setTargetAtTime(v?.55:0,AU.c.currentTime,.05)}
+$('sndBtn').addEventListener('click',()=>{auInit();setSnd(!AU.on)});setSnd(AU.on);
 
-/* ===== ドット絵 ===== */
-const cv=document.getElementById('cv'),cx=cv.getContext('2d');
-const MALE=[
-"......HHHHHHHH......","....HHGHHHHHHGHH....","...HHHHHHHHHHHHHH...","...HHSSSSSSSSSSHH...","...HSSSSSSSSSSSSH...",
-"...SSSSSSSSSSSSSS...","...SSHHHSSSSHHHSS...","..sSSSSSSSSSSSSSSs..","..sSSSSSSSSSSSSSSs..","...SSSSSSSSSSSSSS...",
-"...SSSSSSssSSSSSS...","...SSSSSSSSSSSSSS...","...SSSGGGGGGGGSSS...","...SSSSSSSSSSSSSS...","....SSSSSSSSSSSS....",
-".....SSSSSSSSSS.....","........SSSS........","......JJSSSSJJ......","....JJJJWSSWJJJJ....","..JJJJJJJWWJJJJJJJ..",
-".JJJJJJJJJJJJJJJJJJ.","JJJJJJJJJJJJJJJJJJJJ","JJJJJJJJJJJJJJJJJJJJ"];
-const FEMALE=[
-"......HHHHHHHH......","....HHHHHHHHHHHH....","...HHHHHHHHHHHHHH...","..HHHHHHHHHHHHHHHH..","..HHHSSSSSSSSSSHHH..",
-"..HHSSSSSSSSSSSSHH..","..HHSSHHSSSSHHSSHH..","..HHSSSSSSSSSSSSHH..","..HHSSSSSSSSSSSSHH..","..HHSSSSSSSSSSSSHH..",
-"..HHSSSSSSSSSSSSHH..","..HHSSSSSssSSSSSHH..","..HHSSSSSSSSSSSSHH..","..HHSSSSSSSSSSSSHH..","..HHHSSSSSSSSSSHHH..",
-"..HHHHSSSSSSSSHHHH..","..HHHH.SSSSSS.HHHH..","..HHH...SSSS...HHH..","......WWSSSSWW......","....JJJWWSSWWJJJ....",
-"..JJJJJJJWWJJJJJJJ..",".JJJJJJJJJJJJJJJJJJ.","JJJJJJJJJJJJJJJJJJJJ"];
-let blink=false;
-function sprite(){
-  const L=ST.look;const m=(L.base==='f'?FEMALE:MALE).map(r=>r.split(''));
-  const set=(x,y,c)=>{if(m[y]&&x>=0&&x<20)m[y][x]=c};
-  if(L.base==='m'){
-    if(!L.mustache)for(let x=0;x<20;x++)if(m[12][x]==='G')m[12][x]='S';
-    if(!L.streak)for(let x=0;x<20;x++)if(m[1][x]==='G')m[1][x]='H';
+/* ---------- コース ---------- */
+function wrap(t){const k=t.length<=7?1:t.length<=14?2:3,n=Math.ceil(t.length/k),lines=[];for(let i=0;i<t.length;i+=n)lines.push(t.slice(i,i+n));return {lines,fs:Math.min(22,Math.floor(132/n))}}
+function build(st){
+  const D=DIFF[diff],P={S:st.S,C:st.C.concat(D.tricky?st.hC:[]),D:st.D.concat(D.tricky?st.hD:[])},ix={};
+  for(const k in P){P[k]=shuffle(P[k].slice());ix[k]=0}
+  const take=t=>{const p=P[t];const v=p[ix[t]++%p.length];if(ix[t]%p.length===0)shuffle(p);return v};
+  const mk=(t,lane,y,ph)=>{const v=take(t);let sub='',text=v;if(t==='C'||t==='D'){sub=v[0];text=v.slice(2)}return {lane,y,t,sub,text,ph,w:wrap(text),done:false}};
+  const items=[];let y=START;
+  for(let r=0;r<UPR;r++){const q=Math.random(),types=shuffle(q<.5?['D','S']:q<.8?['D','D','S']:['D','S','S']),lanes=shuffle([0,1,2]);types.forEach((t,i)=>items.push(mk(t,lanes[i],y,'up')));y+=GAP}
+  const summit=y-GAP+400;y=summit+600;
+  for(let r=0;r<DNR;r++){const types=shuffle(['C','D','S']);if(r>0&&Math.random()<.35)types.pop();const lanes=shuffle([0,1,2]);types.forEach((t,i)=>items.push(mk(t,lanes[i],y,'down')));y+=GAP}
+  return {items,summit,finish:y-GAP+380};
+}
+function startStage(i){
+  auInit();stIdx=i;const st=STAGES[i],c=build(st);
+  g={items:c.items,summit:c.summit,finish:c.finish,phase:'up',dist:0,t:0,lv:2,ang:.27,lane:1,px:0,streak:0,stun:0,cd:3,cdLast:4,log:[],fl:[],miss:0,crash:0,climbD:0,cat:{},turbo:0,walk:0,zone:0,zA:{i:0,t:2.6},trees:[]};
+  for(let k=0;k<160;k++){const side=k%2?1:-1;g.trees.push({x:side*(300+Math.random()*160),y:k*70+Math.random()*40,s:.9+Math.random()*.6})}
+  setHor(150);hideAll();mode='play';const r=$('cab').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('cab').scrollIntoView({block:'start'});
+}
+function hideAll(){for(const o of ['ovTitle','ovIntro','ovResult'])$(o).hidden=true;$('cab').classList.remove('menu')}
+function showOv(id){hideAll();$('cab').classList.add('menu');$(id).hidden=false;const r=$('cab').getBoundingClientRect();if(r.top<0)$('cab').scrollIntoView({block:'start'})}
+function float(txt,col,big){g.fl.push({txt,col,y:PYS-70,a:big?2.4:1.7,big})}
+function laneOf(x){let b=0;for(let i=1;i<3;i++)if(Math.abs(LX[i]-x)<Math.abs(LX[b]-x))b=i;return b}
+function crash(){g.stun=2.5;g.lv=1;g.streak=0;g.crash++;float('コースアウト！','#e8452c',1);SE.crash()}
+function bad(){g.lv=Math.max(1,g.lv-1);g.streak++;if(g.streak>=2)crash()}
+function pick(it){
+  g.log.push(it);const up=Math.min(6,g.lv+1);
+  switch(it.t){
+  case 'S':float('維持トーク　減速','#5b6378');SE.S();bad();break;
+  case 'D':if(it.ph==='up'){g.lv=up;g.streak=0;g.climbD++;float('準備CT・'+SUB.D[it.sub]+'　登る力','#1f5fc8');SE.D()}
+    else{g.streak=0;float('準備CT・'+SUB.D[it.sub]+'（下りでは効かない）','#2f7fb8');SE.D2()}break;
+  case 'C':g.lv=up;g.streak=0;g.cat[it.sub]=1;
+    if(g.cat.C&&g.cat.A&&g.cat.T){g.cat={};g.turbo++;g.lv=6;g.boost=1.6;float('C・A・Tがそろった！ ターボ','#e8452c',1);SE.good()}
+    else{float('実行CT・'+SUB.C[it.sub]+'　加速','#e8452c');SE.C()}break;
   }
-  if(L.bangs){for(let x=4;x<16;x++)set(x,4,'H');[3,4,15,16].forEach(x=>set(x,5,'H'))}
-  if(L.hood){for(let y=3;y<17;y++){set(2,y,'H');set(17,y,'H')}for(let y=5;y<16;y++){if(m[y][3]!=='.')set(3,y,'H');if(m[y][16]!=='.')set(16,y,'H')}
-    for(let x=3;x<8;x++)set(x,16,'H');for(let x=12;x<17;x++)set(x,16,'H');set(1,6,'H');set(18,6,'H')}
-  if(L.tie){set(9,19,'T');set(10,19,'T');set(9,20,'T');set(10,20,'T');set(9,21,'T');set(10,21,'T')}
-  const mood=S?S.mood:'neu',eyes=[6,7,12,13];
-  if(blink||mood==='dis')eyes.forEach(x=>set(x,9,'E'));else eyes.forEach(x=>{set(x,8,'E');set(x,9,'E')});
-  if(mood==='dis'){set(8,7,'H');set(11,7,'H');[8,9,10,11].forEach(x=>set(x,13,'M'))}
-  else if(mood==='happy'){set(8,13,'M');set(11,13,'M');set(9,14,'M');set(10,14,'M');set(5,11,'b');set(14,11,'b')}
-  else{set(9,13,'M');set(10,13,'M')}
-  if(L.glasses){for(let x=5;x<9;x++){set(x,7,'K');set(x,10,'K')}for(let x=11;x<15;x++){set(x,7,'K');set(x,10,'K')}
-    [5,8,11,14].forEach(x=>{set(x,8,'K');set(x,9,'K')});set(9,8,'K');set(10,8,'K')}
-  return m;
 }
-function draw(){
-  if(!ST)return;
-  const R=ST.room,L=ST.look;
-  const PAL={H:L.hair,G:'#a8a8b0',S:'#e9bb8f',s:'#cf9c72',E:'#1d1d2b',M:'#8f4434',J:L.clothes,W:'#f2f2f2',b:'#d9876e',K:'#a07a50',T:'#b83a3a'};
-  cx.fillStyle=R.wall;cx.fillRect(0,0,160,120);
-  cx.fillStyle='rgba(255,255,255,.06)';for(let y=0;y<80;y+=4)for(let x=(y/4)%2*4;x<160;x+=8)cx.fillRect(x,y,2,2);
-  cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(0,78,160,3);
-  cx.fillStyle='#e8e0c8';cx.fillRect(112,10,38,32);cx.fillStyle='#8fc3e8';[[115,13],[132,13],[115,27],[132,27]].forEach(([x,y])=>cx.fillRect(x,y,15,12));
-  cx.fillStyle='#fff';cx.fillRect(117,15,4,2);
-  if(R.poster==='nosmoke'){cx.fillStyle='#f2f2f2';cx.fillRect(10,10,22,28);cx.strokeStyle='#c0392b';cx.lineWidth=2;cx.beginPath();cx.arc(21,22,7,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(16,17);cx.lineTo(26,27);cx.stroke();cx.fillStyle='#555';cx.fillRect(16,21,9,2)}
-  if(R.poster==='walk'){cx.fillStyle='#f2f2f2';cx.fillRect(10,10,22,28);cx.fillStyle='#3f8f4a';cx.fillRect(12,30,18,6);cx.fillStyle='#333';cx.fillRect(19,15,4,4);cx.fillRect(20,19,2,7);cx.fillRect(17,26,2,4);cx.fillRect(23,26,2,4);cx.fillRect(17,21,8,1)}
-  if(R.poster==='board'){cx.fillStyle='#ddd';cx.fillRect(6,10,36,24);cx.fillStyle='#555';cx.fillRect(6,34,36,2);cx.fillStyle='#3a6ab0';cx.fillRect(10,15,20,1);cx.fillRect(10,19,26,1);cx.fillStyle='#b83a3a';cx.fillRect(10,23,14,1)}
-  if(R.poster==='calendar'){cx.fillStyle='#f2f2f2';cx.fillRect(10,10,22,26);cx.fillStyle='#b83a3a';cx.fillRect(10,10,22,5);cx.fillStyle='#999';for(let y=18;y<34;y+=4)for(let x=12;x<30;x+=4)cx.fillRect(x,y,2,2)}
-  cx.fillStyle='#7a4a2a';cx.fillRect(16,84,12,12);cx.fillStyle='#3f8f4a';cx.fillRect(13,68,6,16);cx.fillRect(21,64,6,20);cx.fillRect(25,72,6,12);
-  const m=sprite(),sc=4,ox=40,oy=14;
-  m.forEach((r,y)=>r.forEach((c,x)=>{if(PAL[c]){cx.fillStyle=PAL[c];cx.fillRect(ox+x*sc,oy+y*sc,sc,sc)}}));
-  if(S&&S.mood==='dis'){cx.fillStyle='#e04a3a';[[104,26],[100,30],[104,34],[108,30]].forEach(([x,y])=>cx.fillRect(x,y,4,4))}
-  cx.fillStyle='#b07a50';cx.fillRect(0,100,160,3);cx.fillStyle='#8a5a3a';cx.fillRect(0,103,160,17);
-  cx.fillStyle='#f2f2f2';cx.fillRect(118,95,22,7);cx.fillStyle='#bbb';cx.fillRect(120,97,14,1);cx.fillRect(120,99,10,1);
-}
-setInterval(()=>{blink=true;draw();setTimeout(()=>{blink=false;draw()},140)},3400);
-function flash(t,color='#fff'){const f=document.getElementById('flash');f.textContent=t;f.style.color=color;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),1300)}
+function zoneIdx(){return g.phase==='summit'?1:g.phase==='down'?2:0}
+function move(d){if(mode!=='play'||g.stun>0||g.cd>0||g.phase==='summit')return;g.lane=Math.max(0,Math.min(2,g.lane+d))}
 
-/* ===== メッセージ ===== */
-const nameEl=document.getElementById('name'),textEl=document.getElementById('text'),curEl=document.getElementById('cursor'),msgEl=document.getElementById('msg');
-let queue=[],typing=null,full='',onDone=null,waiting=false;
-function play(list,cb){queue=list.map(m=>typeof m==='string'?{n:ST.name,t:m}:m);onDone=cb;S.busy=true;cmdHint();next()}
-function next(){
-  if(!queue.length){waiting=false;curEl.style.display='none';S.busy=false;const c=onDone;onDone=null;c&&c();return}
-  const m=queue.shift();
-  if(m.fn)m.fn();
-  if(m.sfx&&SFX[m.sfx])SFX[m.sfx]();
-  nameEl.textContent=m.n||'';full=m.n?'「'+m.t+'」':m.t;
-  textEl.textContent='';curEl.style.display='none';waiting=false;let i=0;
-  clearInterval(typing);typing=setInterval(()=>{i++;textEl.textContent=full.slice(0,i);if(i%2===0)beep(m.n===ST.name?620:m.n?820:500,0.02,'square',0.02);
-    if(i>=full.length){clearInterval(typing);typing=null;waiting=true;curEl.style.display='block'}},28);
+function step(dt){
+  if(g.cd>0){g.cd-=dt;const c=Math.ceil(g.cd);if(c!==g.cdLast){g.cdLast=c;SE.beep(c<=0)}return}
+  if(g.phase==='summit'){g.sT-=dt;setHor(150+50*Math.min(1,Math.max(0,(3-g.sT)/1.6)));if(g.sT<=0)g.phase='down';return}
+  g.t+=dt;
+  if(g.boost>0)g.boost-=dt;
+  const sp=(g.phase==='up'?SPU:SPD)[g.lv]*DIFF[diff].sp*(g.boost>0?1.35:1);
+  if(g.stun>0){g.stun-=dt;if(g.stun<=0){g.lane=1;g.px=0}}
+  else{g.dist+=sp*dt;g.px+=(LX[g.lane]-g.px)*Math.min(1,dt*12);g.ang+=((g.lv-1)/5*1.35-g.ang)*Math.min(1,dt*2.5);
+    if(g.phase==='up'){const w0=Math.floor(g.walk/Math.PI);g.walk+=dt*(5+g.lv);if(Math.floor(g.walk/Math.PI)!==w0)SE.step()}}
+  for(const it of g.items){if(!it.done&&g.dist>=it.y){it.done=true;
+    if(g.stun<=0&&laneOf(g.px)===it.lane)pick(it);
+    else if(POS[it.t]&&!(it.t==='D'&&it.ph==='down'))g.miss++}}
+  for(const f of g.fl){f.a-=dt;f.y-=dt*30}g.fl=g.fl.filter(f=>f.a>0);
+  const zi=zoneIdx();if(zi!==g.zone){g.zone=zi;if(ZONES[zi].tip){g.zA={i:zi,t:2.6};SE.zone()}}
+  if(g.zA){g.zA.t-=dt;if(g.zA.t<=0)g.zA=null}
+  if(g.phase==='up'&&g.dist>=g.summit){g.phase='summit';g.sT=3;g.stun=0;g.lv0=Math.min(4,2+Math.floor(g.climbD/3));g.lv=g.lv0;g.ang=(g.lv-1)/5*1.35;g.streak=0;g.lane=1;g.px=0;g.fl=[];g.zone=1;g.zA=null;SE.summit()}
+  if(g.dist>=g.finish)finish();
 }
-msgEl.addEventListener('click',()=>{
-  if(typing){clearInterval(typing);typing=null;textEl.textContent=full;waiting=true;curEl.style.display='block';return}
-  if(waiting){SFX.sel();next()}
+
+/* ---------- 描画 ---------- */
+const FAR=[[0,150],[40,128],[75,138],[120,92],[160,122],[200,108],[245,66],[290,112],[330,100],[372,78],[415,118],[450,104],[480,128]];
+const MID=[[0,182],[50,160],[100,176],[160,150],[220,172],[290,152],[350,170],[420,146],[480,166]];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function poly(pts,fill){ctx.fillStyle=fill;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+function lg(x0,y0,x1,y1,stops){const gr=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach((c,i)=>gr.addColorStop(i/(stops.length-1),c));return gr}
+function conifer(x,y,s){
+  ctx.fillStyle='rgba(70,100,150,.18)';ctx.beginPath();ctx.ellipse(x+10*s,y,26*s,6*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#4a3424';ctx.fillRect(x-3.5*s,y-14*s,7*s,14*s);
+  for(let i=0;i<4;i++){const hw=(26-i*5.5)*s,by=y-(10+i*17)*s,ay=by-(30-i*2)*s;
+    poly([[x,ay],[x+hw,by],[x-hw,by]],lg(x-hw,0,x+hw,0,['#2f6b4c','#1c4433','#123026']));
+    poly([[x,ay],[x-hw*.55,by-9*s],[x-hw*.15,by-12*s],[x+hw*.25,by-7*s],[x+hw*.1,ay+10*s]],'rgba(255,255,255,.92)');
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x-hw*.35,by-2*s,hw*.45,3*s,0,0,7);ctx.fill()}
+}
+function pole(x,y,s){for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fff':'#e8452c';ctx.fillRect(x-2*s,y-(i+1)*16*s,4*s,16*s)}}
+const HINT={C:'#ff9d1f',D:'#5fb4e8',S:'#a3abbd',O:'#3fbf7f',X:'#9b6ae8',F:'#2fb5b5',Z:'#c8ccd6'};
+function bubble(it,z){
+  const p=prj(LX[it.lane],z),s=p.s,bw=150*s,bh=(it.w.lines.length*(it.w.fs+5)+14)*s,cy=p.y-(bh/s/2+38)*s;
+  ctx.fillStyle='rgba(70,100,150,.2)';ctx.beginPath();ctx.ellipse(p.x+8*s,p.y,58*s,7*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#7d8798';ctx.fillRect(p.x-50*s,cy,4*s,p.y-cy);ctx.fillRect(p.x+46*s,cy,4*s,p.y-cy);
+  ctx.save();ctx.shadowColor='rgba(20,40,90,.28)';ctx.shadowBlur=10*s;ctx.shadowOffsetY=4*s;
+  ctx.fillStyle=lg(0,cy-bh/2,0,cy+bh/2,['#ffffff','#e9eff8']);rr(p.x-bw/2,cy-bh/2,bw,bh,10*s);ctx.fill();ctx.restore();
+  ctx.strokeStyle=DIFF[diff].hint?HINT[it.t]:'#aebcd4';ctx.lineWidth=Math.max(1,(DIFF[diff].hint?5:2)*s);rr(p.x-bw/2,cy-bh/2,bw,bh,10*s);ctx.stroke();
+  const fs=it.w.fs*s;
+  if(fs>=6){ctx.fillStyle='#16224d';ctx.font='700 '+fs+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
+    const L=it.w.lines;L.forEach((t,i)=>ctx.fillText(t,p.x,cy+(i-(L.length-1)/2)*(fs+5*s)));ctx.textBaseline='alphabetic'}
+}
+function scenery(d){
+  ctx.fillStyle=lg(0,0,0,HOR,['#1f5fc8','#5f9be0','#cde8fb']);ctx.fillRect(0,0,W,HOR);
+  const sun=ctx.createRadialGradient(390,58,4,390,58,90);sun.addColorStop(0,'rgba(255,250,225,1)');sun.addColorStop(.18,'rgba(255,245,200,.8)');sun.addColorStop(1,'rgba(255,245,200,0)');ctx.fillStyle=sun;ctx.fillRect(280,0,200,170);
+  ctx.save();ctx.translate(0,HOR-200);
+  poly([[0,200]].concat(FAR,[[W,200]]),lg(0,60,0,200,['#ffffff','#dfe9f6','#9fb6d6']));
+  for(let i=1;i<FAR.length-1;i++){const p=FAR[i],q=FAR[i+1];if(p[1]<FAR[i-1][1]&&p[1]<q[1])poly([p,q,[q[0]-8,200],[p[0]+10,200]],'rgba(80,110,160,.28)')}
+  poly([[0,200]].concat(MID,[[W,200]]),lg(0,140,0,200,['#2d5747','#3d6a58','#9bb7c4']));
+  ctx.fillStyle=lg(0,170,0,204,['rgba(220,235,250,0)','rgba(220,235,250,.75)']);ctx.fillRect(0,170,W,34);
+  ctx.restore();
+  ctx.fillStyle=lg(0,HOR,0,H,['#cbdcee','#e6eff9','#f3f7fc']);ctx.fillRect(0,HOR,W,H-HOR);
+  const v={x:240,y:HOR},L0=prj(-270,-600),R0=prj(270,-600);
+  poly([[v.x,v.y],[R0.x,R0.y],[L0.x,L0.y]],lg(0,HOR,0,H,['#e7f0fa','#f8fbff','#ffffff']));
+  ctx.strokeStyle='rgba(140,170,210,.16)';ctx.lineWidth=1;
+  for(let x=-255;x<=255;x+=17){const p=prj(x,-600);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(v.x,v.y);ctx.stroke()}
+  for(let k=0;k<40;k++){const z=k*110-(d%110);if(z>ZMAX)break;const l1=prj(-270,z),r1=prj(270,z),l2=prj(-270,z+45),r2=prj(270,z+45);
+    poly([[l1.x,l1.y],[r1.x,r1.y],[r2.x,r2.y],[l2.x,l2.y]],'rgba(150,180,220,.10)')}
+  for(const x of [-270,270]){ctx.strokeStyle='rgba(110,145,195,.45)';ctx.lineWidth=3;const p=prj(x,-600);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(v.x,v.y);ctx.stroke()}
+}
+function torso(sw,armL,armR){
+  ctx.fillStyle=lg(-sw/2,0,sw/2,0,['#c7321d','#ee5536','#b02a17']);
+  ctx.beginPath();ctx.moveTo(-13,-2);ctx.lineTo(-sw/2,-36);ctx.quadraticCurveTo(0,-48,sw/2,-36);ctx.lineTo(13,-2);ctx.quadraticCurveTo(0,4,-13,-2);ctx.fill();
+  ctx.strokeStyle='#d8432a';ctx.lineWidth=9;ctx.lineCap='round';
+  [[-1,armL],[1,armR]].forEach(([f,h])=>{ctx.beginPath();ctx.moveTo(f*sw/2,-34);ctx.quadraticCurveTo(f*(sw/2+8),-26,h[0],h[1]);ctx.stroke();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(h[0],h[1]+2,5,0,7);ctx.fill()});
+}
+function head(){const hg=ctx.createRadialGradient(-4,-58,2,0,-52,14);hg.addColorStop(0,'#ffffff');hg.addColorStop(1,'#b9c5d8');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,-52,12.5,0,7);ctx.fill();ctx.fillStyle='#ff8a00';ctx.fillRect(-12.5,-52,25,4.5)}
+function rider(x,y,t,lean,ang){
+  ctx.save();ctx.translate(x,y);ctx.rotate(lean);
+  ctx.fillStyle='rgba(60,90,140,.25)';ctx.beginPath();ctx.ellipse(6,36,62-20*t,11,0,0,7);ctx.fill();
+  ctx.save();ctx.translate(0,30);ctx.scale(1,.5);ctx.rotate(ang);
+  ctx.fillStyle=lg(-58,0,58,0,['#ff7a00','#ffc23a','#ff7a00']);rr(-60,-15,120,30,15);ctx.fill();
+  ctx.strokeStyle='#5a2c00';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#101a44';ctx.fillRect(-46,-3,92,6);ctx.restore();
+  const B=[-1,1].map(f=>[Math.cos(ang)*f*26,30+Math.sin(ang)*f*13]);
+  ctx.lineCap='round';ctx.strokeStyle='#1f2a4a';ctx.lineWidth=13;
+  B.forEach((b,i)=>{ctx.beginPath();ctx.moveTo(i?9:-9,-4);ctx.quadraticCurveTo((i?9:-9)+b[0]*.5,14,b[0],b[1]-4);ctx.stroke()});
+  ctx.fillStyle='#0d0f18';B.forEach(b=>{ctx.beginPath();ctx.ellipse(b[0],b[1]-2,8,5,0,0,7);ctx.fill()});
+  const sw=44-16*t,ax=14+10*(1-t);
+  torso(sw,[-(sw/2+ax*.8),-10+6*t],[sw/2+ax*.8,-10+6*t]);
+  ctx.fillStyle='#2b2f3d';rr(-9,-32,18,20,5);ctx.fill();head();ctx.restore();
+}
+function hiker(x,y,ph){
+  ctx.save();ctx.translate(x,y);const sw=Math.sin(ph);
+  ctx.fillStyle='rgba(60,90,140,.25)';ctx.beginPath();ctx.ellipse(4,36,34,9,0,0,7);ctx.fill();
+  ctx.lineCap='round';ctx.strokeStyle='#1f2a4a';ctx.lineWidth=13;
+  [[-1,sw],[1,-sw]].forEach(([f,o])=>{ctx.beginPath();ctx.moveTo(f*9,-4);ctx.lineTo(f*10,28+o*7);ctx.stroke();ctx.fillStyle='#0d0f18';ctx.beginPath();ctx.ellipse(f*10,32+o*7,8,5,0,0,7);ctx.fill()});
+  torso(36,[-30,-14-sw*7],[30,-14+sw*7]);
+  ctx.save();ctx.translate(10,-26);ctx.rotate(.35);ctx.fillStyle=lg(-11,0,11,0,['#ff7a00','#ffc23a','#ff7a00']);rr(-11,-46,22,84,11);ctx.fill();ctx.strokeStyle='#5a2c00';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#101a44';ctx.fillRect(-2.5,-36,5,64);ctx.restore();ctx.fillStyle='#2b2f3d';rr(-10,-32,16,22,5);ctx.fill();
+  head();ctx.restore();
+}
+function banner(z,label,col){const l=prj(-270,z),r=prj(270,z),n=24,cw=(r.x-l.x)/n,ch=Math.max(2,10*l.s);
+  for(let i=0;i<n;i++)for(let j=0;j<2;j++){ctx.fillStyle=(i+j)%2?'#101a44':'#fff';ctx.fillRect(l.x+i*cw,l.y-ch*2+j*ch,cw+1,ch)}
+  ctx.fillStyle=col;ctx.fillRect(l.x-4*l.s,l.y-150*l.s,8*l.s,150*l.s);ctx.fillRect(r.x-4*l.s,r.y-150*l.s,8*l.s,150*l.s);ctx.fillRect(l.x,l.y-150*l.s,r.x-l.x,40*l.s);
+  ctx.fillStyle='#fff';ctx.font='800 '+(26*l.s)+'px '+FONT;ctx.textAlign='center';ctx.fillText(label,240,l.y-121*l.s)}
+function sideMap(){
+  const x0=150,x1=468,yb=108,yt=56,w=x1-x0,ps=g.summit/g.finish;
+  ctx.fillStyle='#0f1a4a';ctx.fillRect(0,46,W,68);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,113,W,1);
+  const Y=f=>{const h=f<=ps?f/ps:(1-f)/(1-ps);return yb-(yb-yt)*Math.pow(h,1.15)+Math.sin(f*31)*2.2*h*(1-h)*4};
+  const pts=[];for(let i=0;i<=60;i++){const f=i/60;pts.push([x0+w*f,Y(f)])}
+  ctx.fillStyle=lg(0,yt,0,yb,['#ffffff','#c9dbef','#7f9cc4']);ctx.beginPath();ctx.moveTo(x0,yb);pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.lineTo(x1,yb);ctx.closePath();ctx.fill();
+  const bounds=[0,ps,ps,1];
+  ZONES.forEach((z,i)=>{if(i===1)return;const a=bounds[i],b=bounds[i+1]||1,on=i===g.zone;ctx.strokeStyle=z.c;ctx.globalAlpha=on?1:.45;ctx.lineWidth=on?5:3;ctx.beginPath();
+    for(let k=0;k<=20;k++){const f=a+(b-a)*k/20;k?ctx.lineTo(x0+w*f,Y(f)-1):ctx.moveTo(x0+w*f,Y(f)-1)}ctx.stroke();ctx.globalAlpha=1;
 });
-
-/* ===== エンディング画像 ===== */
-function drawPat(g,ox,oy,sc,mood){
-  const keep=S.mood;S.mood=mood;const m=sprite();S.mood=keep;const L=ST.look;
-  const PAL={H:L.hair,G:'#a8a8b0',S:'#e9bb8f',s:'#cf9c72',E:'#1d1d2b',M:'#8f4434',J:L.clothes,W:'#f2f2f2',b:'#d9876e',K:'#a07a50',T:'#b83a3a'};
-  m.forEach((r,y)=>r.forEach((c,x)=>{if(PAL[c]){g.fillStyle=PAL[c];g.fillRect(ox+x*sc,oy+y*sc,sc,sc)}}));
+  const sx=x0+w*ps,sy=Y(ps);ctx.fillStyle='#fff';ctx.fillRect(sx-1,sy-14,2,14);ctx.fillStyle='#e8452c';ctx.beginPath();ctx.moveTo(sx+1,sy-14);ctx.lineTo(sx+11,sy-10);ctx.lineTo(sx+1,sy-6);ctx.fill();
+  const D=DIFF[diff],me=Math.min(1,g.dist/g.finish);
+  const rv=RIVALS.map(r=>({n:r[0],f:Math.min(1,g.t/(r[1]/D.sp))})).filter(r=>r.f>me).sort((a,b)=>a.f-b.f)[0];
+  if(rv){const rx=x0+w*rv.f,ry=Y(rv.f)-4;ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.fillStyle='rgba(255,210,63,.35)';ctx.beginPath();ctx.arc(rx,ry,5,0,7);ctx.fill();ctx.stroke()}
+  const mx=x0+w*me,my=Y(me)-4;ctx.fillStyle='#e8452c';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(mx,my,6.5,0,7);ctx.fill();ctx.stroke();
+  const z=ZONES[g.zone];ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='700 11px '+FONT;if(g.zone===2){ctx.fillText('計画',10,64);['C','A','T'].forEach((k,i)=>{const on=g.cat[k];ctx.fillStyle=on?'#ff9d1f':'rgba(255,255,255,.15)';rr(44+i*24,52,20,16,4);ctx.fill();ctx.fillStyle=on?'#101a44':'rgba(255,255,255,.6)';ctx.textAlign='center';ctx.fillText(k,54+i*24,64);ctx.textAlign='left'})}else ctx.fillText('MIのタスク',10,64);
+  ctx.fillStyle=z.c;ctx.font='800 '+(z.n.length>5?17:20)+'px '+FONT;ctx.fillText(z.n,10,88);
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='700 11px '+FONT;ctx.fillText(rv?'前：'+rv.n:'先頭を独走中！',10,106);
+  if(g.zA&&g.cd<=0){const zz=ZONES[g.zA.i],al=Math.min(1,g.zA.t*1.5);ctx.globalAlpha=al;ctx.fillStyle='rgba(12,20,56,.82)';rr(40,124,400,52,12);ctx.fill();ctx.strokeStyle=zz.c;ctx.lineWidth=3;ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle=zz.c;ctx.font='800 19px '+FONT;ctx.fillText(zz.n+'のタスク',240,146);ctx.fillStyle='#fff';ctx.font='700 14px '+FONT;ctx.fillText(zz.tip,240,167);ctx.globalAlpha=1}
 }
-function px(g,c,x,y,w=1,h=1){g.fillStyle=c;g.fillRect(x,y,w,h)}
-function kid(g,x,y,shirt){px(g,'#3a2626',x+1,y,4,2);px(g,'#f2c9a0',x+1,y+2,4,3);px(g,'#1d1d2b',x+2,y+3);px(g,'#1d1d2b',x+4,y+3);px(g,shirt,x,y+5,6,5);px(g,'#3a3a5a',x+1,y+10,1,3);px(g,'#3a3a5a',x+4,y+10,1,3)}
-function person(g,x,y,hair,shirt){px(g,hair,x+1,y,6,3);px(g,'#e9bb8f',x+1,y+3,6,5);px(g,'#1d1d2b',x+2,y+5);px(g,'#1d1d2b',x+5,y+5);px(g,'#8f4434',x+3,y+7,2,1);px(g,shirt,x,y+8,8,10)}
-function drawEnd(k){
-  const cv=document.getElementById('endcv');if(!cv)return;const g=cv.getContext('2d');const W=160,H=96,no=ST.no;
-  g.clearRect(0,0,W,H);
-  if(k==='TRUE'){TRUEART[no](g);return}
-  if(k==='TRUE'){
-    px(g,'#8fd0ff',0,0,W,H);px(g,'#bfe6ff',0,40,W,20);
-    px(g,'#ffd84a',128,8,14,14);px(g,'#fff1a8',131,11,8,8);
-    for(let i=0;i<6;i++)px(g,'#ffe680',124-i*3,24+i*2,2,1);
-    px(g,'#5fb85f',0,70,W,26);px(g,'#4a9a4a',0,70,W,2);
-    for(let x=4;x<W;x+=11)px(g,'#7ccf6a',x,76+(x%3)*5,2,2);
-    if(no===1){px(g,'#6b4a2a',12,40,6,30);px(g,'#3f8f4a',2,26,26,18);px(g,'#4fa85a',6,22,18,8);kid(g,92,57,'#ff8f8f');px(g,'#b07a50',100,64,40,3);px(g,'#8a5a3a',102,67,2,6);px(g,'#8a5a3a',136,67,2,6)}
-    if(no===2){px(g,'#7ab8d8',96,74,56,10);px(g,'#5a9ab8',96,74,56,2);for(let i=0;i<4;i++){px(g,'#ffffff',104+i*12,62-(i%2)*3,1,8);px(g,'#ffffff',105+i*12,58-(i%2)*3,1,4)}person(g,128,52,'#555','#5b7db5')}
-    if(no===3){px(g,'#6b4a2a',134,38,6,32);px(g,'#f6b6c8',118,18,38,24);px(g,'#ffd0dc',124,14,26,8);for(let i=0;i<8;i++)px(g,'#f6b6c8',96+i*8,40+(i*13)%28,2,2);person(g,98,52,'#222','#e8e8e8')}
-    if(no===4){px(g,'#7a8fa8',0,52,40,18);px(g,'#8fa3bb',8,44,22,10);px(g,'#1d1d2b',100,46,22,14);px(g,'#555',103,49,16,9);px(g,'#9ad0ff',108,50,6,6);px(g,'#1d1d2b',104,43,6,3);px(g,'#ffffff',116,48,2,2)}
-    if(no===5){px(g,'#d8d0c0',100,30,56,40);px(g,'#b0a890',100,30,56,4);for(let x=104;x<152;x+=10)px(g,'#8fc3e8',x,38,6,8);px(g,'#b83a3a',120,52,14,18);
-      px(g,'#e04a3a',10,48,22,22);px(g,'#fff',13,51,16,16);px(g,'#1d1d2b',20,53,2,7);px(g,'#1d1d2b',21,58,5,2);px(g,'#e04a3a',8,46,5,4);px(g,'#e04a3a',29,46,5,4)}
-    drawPat(g,no===4?46:44,24,2,'happy');
-  }else if(k==='GOOD'){
-    px(g,'#ffd9a0',0,0,W,H);px(g,'#ffc070',0,0,W,24);px(g,'#ffe8c0',0,48,W,22);
-    px(g,'#ff9a50',20,52,24,12);px(g,'#ffb070',24,48,16,6);
-    px(g,'#8a6a4a',0,70,W,26);
-    px(g,'#b0603a',116,60,16,12);px(g,'#8a4a2a',114,58,20,3);px(g,'#4fa85a',123,48,2,10);px(g,'#6fcf6a',118,46,6,4);px(g,'#6fcf6a',125,42,6,4);
-    drawPat(g,56,24,2,'happy');
-  }else if(k==='normal'){
-    px(g,'#9aa3ab',0,0,W,H);px(g,'#b8c0c8',10,10,40,10);px(g,'#b8c0c8',90,16,50,12);px(g,'#c8d0d8',20,6,22,6);
-    px(g,'#d8d2c8',96,30,58,42);px(g,'#b8b0a0',96,30,58,4);px(g,'#8fa3bb',104,40,12,10);px(g,'#8fa3bb',136,40,12,10);px(g,'#6b5a4a',120,52,12,20);
-    px(g,'#6a6a6a',0,72,W,24);
-    drawPat(g,30,24,2,'neu');
-  }else if(k==='hollow'||k==='special'){
-    px(g,'#2a3550',0,0,W,H);px(g,'#3a4560',0,72,W,24);
-    const item={1:()=>{px(g,'#f2f2f2',120,54,14,18);px(g,'#c0392b',120,54,14,5);px(g,'#ffffff',123,50,2,4);px(g,'#ffffff',127,50,2,4)},
-      2:()=>{px(g,'#6b4a2a',108,50,40,22);px(g,'#4a3a2a',108,50,40,3);px(g,'#4a90d0',122,58,10,12);px(g,'#bfe6ff',124,60,6,4)},
-      3:()=>{px(g,'#c8c8c8',118,52,12,20);px(g,'#d0a030',118,56,12,8);px(g,'#c8c8c8',134,58,12,14);px(g,'#d0a030',134,62,12,6)},
-      4:()=>{px(g,'#f2f2f2',112,48,24,24);px(g,'#4a90d0',112,48,24,4);px(g,'#f2f2f2',116,42,24,6);px(g,'#c0392b',122,58,4,4)},
-      6:()=>{px(g,'#f2f2f2',114,50,24,22);px(g,'#3fae7a',114,56,24,4);px(g,'#d8d8d8',118,46,3,5);px(g,'#d8d8d8',131,46,3,5);px(g,'#d8d8d8',118,46,16,2)},
-      5:()=>{px(g,'#1d1d2b',118,46,16,26);px(g,'#7fd6ff',120,48,12,20);px(g,'#ffffff',122,52,8,2);px(g,'#ffffff',122,56,6,2)}};
-    (item[no]||item[1])();
-    drawPat(g,36,24,2,'neu');
-  }else{
-    px(g,'#1d1d2b',0,0,W,H);px(g,'#2a2a3a',0,72,W,24);
-    px(g,'#6b4a2a',62,14,36,58);px(g,'#4a3020',62,14,36,3);px(g,'#4a3020',62,14,3,58);px(g,'#4a3020',95,14,3,58);px(g,'#d0a030',90,44,4,4);
-    px(g,'#555566',20,54,18,4);px(g,'#555566',22,58,3,14);px(g,'#555566',33,58,3,14);px(g,'#555566',20,36,4,18);
-  }
-}
-/* ===== TRUE END 専用イラスト ===== */
-const SKIN='#f0c39a',EYE='#1d1d2b',MOUTH='#a5503c',SHOE='#3a2a22';
-const FIG={adult:{hw:8,hh:9,tw:10,th:13,lh:12},teen:{hw:8,hh:9,tw:10,th:12,lh:11},kid:{hw:6,hh:7,tw:7,th:7,lh:5}};
-function fig(g,cx,by,o){
-  const Z=FIG[o.size||'adult'],hw=Z.hw,tw=Z.tw;
-  const legTop=by-Z.lh,tTop=legTop-Z.th,hTop=tTop-Z.hh,hx=cx-hw/2,tx=cx-tw/2;
-  const kid=o.size==='kid';
-  // 脚
-  const lw=kid?2:3;
-  if(o.skirt){px(g,o.skirt,tx-1,legTop,tw+2,Math.round(Z.lh*0.6));px(g,SKIN,cx-3,legTop+Math.round(Z.lh*0.6),2,Z.lh-Math.round(Z.lh*0.6)-1);px(g,SKIN,cx+1,legTop+Math.round(Z.lh*0.6),2,Z.lh-Math.round(Z.lh*0.6)-1)}
-  else{px(g,o.pants,cx-lw-1,legTop,lw,Z.lh-1);px(g,o.pants,cx+1,legTop,lw,Z.lh-1)}
-  px(g,SHOE,cx-lw-2,by-1,lw+1,1);px(g,SHOE,cx+1,by-1,lw+1,1);
-  // 胴
-  px(g,o.shirt,tx,tTop,tw,Z.th);
-  if(o.tie){px(g,'#f2f2f2',cx-2,tTop,4,4);px(g,'#b83a3a',cx-1,tTop+1,2,6)}
-  if(o.buttons){for(let y=tTop+2;y<tTop+Z.th-1;y+=3)px(g,'#d8b040',cx,y,1,1);px(g,'#222',tx,tTop,tw,1)}
-  if(o.collar)px(g,o.collar,cx-2,tTop,4,2);
-  // 腕
-  const aw=kid?1:2,al=Z.th-2,lx=tx-aw,rx=tx+tw;
-  const arm=(x,side)=>{const pose=side==='L'?o.l:o.r;
-    if(pose==='up'){px(g,o.shirt,x,tTop-6,aw,8);px(g,SKIN,x,tTop-8,aw,2)}
-    else if(pose==='out'){px(g,o.shirt,x,tTop+1,aw,4);const ex=side==='L'?x-4:x+aw;px(g,o.shirt,ex,tTop+4,4,aw);px(g,SKIN,side==='L'?ex-2:ex+4,tTop+4,2,aw)}
-    else if(pose==='cam'){px(g,o.shirt,x,tTop+1,aw,4);px(g,o.shirt,side==='L'?x+1:x-1,hTop+6,aw,tTop-hTop-1)}
-    else{px(g,o.shirt,x,tTop+1,aw,al);px(g,SKIN,x,tTop+1+al,aw,kid?1:2)}};
-  arm(lx,'L');arm(rx,'R');
-  // 頭
-  px(g,SKIN,hx,hTop+2,hw,Z.hh-2);
-  const hc=o.hair;
-  px(g,hc,hx-1,hTop,hw+2,3);px(g,hc,hx-1,hTop+2,1,3);px(g,hc,hx+hw,hTop+2,1,3);
-  if(o.hairStyle==='bob'){px(g,hc,hx-1,hTop+2,2,Z.hh-1);px(g,hc,hx+hw-1,hTop+2,2,Z.hh-1)}
-  if(o.hairStyle==='bangs')px(g,hc,hx,hTop+2,hw,1);
-  if(o.gray)px(g,o.gray,hx+1,hTop,hw-2,1);
-  const ey=hTop+(kid?4:5);
-  if(o.glasses){px(g,'#8a6a4a',hx+1,ey-1,3,3);px(g,'#8a6a4a',hx+hw-4,ey-1,3,3);px(g,SKIN,hx+2,ey,1,1);px(g,SKIN,hx+hw-3,ey,1,1)}
-  if(o.l==='cam'||o.r==='cam'){px(g,'#222',cx-5,hTop+3,10,5);px(g,'#555',cx-2,hTop+4,4,3);px(g,'#9ad0ff',cx-1,hTop+5,2,1);px(g,'#222',cx+2,hTop+2,2,1)}
-  else{px(g,EYE,hx+(kid?1:2),ey,1,1);px(g,EYE,hx+hw-(kid?2:3),ey,1,1);
-    if(o.mustache)px(g,'#9a9aa2',hx+2,ey+2,hw-4,1);
-    const my=ey+(kid?2:3);px(g,MOUTH,cx-(kid?1:2),my,kid?2:4,1);px(g,MOUTH,cx-(kid?2:3),my-1,1,1);px(g,MOUTH,cx+(kid?1:2),my-1,1,1);
-    if(!kid){px(g,'#e8a090',hx,ey+2,1,1);px(g,'#e8a090',hx+hw-1,ey+2,1,1)}}
-  return {lh:[lx,tTop+al+1],rh:[rx,tTop+al+1],top:hTop};
-}
-function sky(g,top,bot){for(let y=0;y<96;y++){const t=y/96;const c=`rgb(${Math.round(top[0]+(bot[0]-top[0])*t)},${Math.round(top[1]+(bot[1]-top[1])*t)},${Math.round(top[2]+(bot[2]-top[2])*t)})`;px(g,c,0,y,160,1)}}
-function cloud(g,x,y){px(g,'#ffffff',x,y,16,4);px(g,'#ffffff',x+4,y-3,8,3)}
-function sakura(g,x,y,w){px(g,'#6b4a3a',x+w/2-2,y+12,4,26);px(g,'#f6b6c8',x,y,w,14);px(g,'#ffd0dc',x+3,y-4,w-6,6);px(g,'#f29ab2',x+2,y+10,w-4,4)}
-function sparkle(g,x,y,c='#fff8b0'){px(g,c,x,y-2,1,5);px(g,c,x-2,y,5,1)}
-const TRUEART={
- 1:g=>{ // 公園への約束：孫と手をつないで公園へ
-   sky(g,[120,200,255],[200,236,255]);px(g,'#ffd84a',132,8,12,12);px(g,'#fff1a8',135,11,6,6);cloud(g,18,14);cloud(g,84,8);
-   px(g,'#7cc86a',0,62,160,34);px(g,'#6ab85a',0,62,160,2);
-   px(g,'#6b4a2a',14,34,6,30);px(g,'#3f8f4a',2,18,30,20);px(g,'#4fa85a',6,12,22,8);
-   px(g,'#e04a3a',122,46,4,30);px(g,'#e04a3a',146,46,4,30);for(let y=50;y<76;y+=5)px(g,'#f2f2f2',122,y,28,1);px(g,'#ffd84a',118,42,36,5);
-   px(g,'#d8b070',0,82,160,14);
-   const a=fig(g,64,88,{hair:'#55555c',gray:'#a8a8b0',mustache:true,shirt:'#4f6b52',pants:'#5a5a6a',r:'out'});
-   const k=fig(g,84,88,{size:'kid',hair:'#3a2626',shirt:'#ff8fa8',pants:'#6a7ab8',l:'up'});
-   px(g,SKIN,74,69,4,2);
-   for(const [x,y] of [[40,40],[100,30],[30,66]])sparkle(g,x,y);
- },
- 2:g=>{ // ふたりの散歩道：夫と犬の散歩、温泉の下見
-   sky(g,[255,190,130],[255,232,190]);px(g,'#ffe080',20,10,14,14);
-   for(const [x,w,h] of [[96,22,26],[120,18,32],[140,20,24]]){px(g,'#c8a878',x,74-h,w,h);px(g,'#7a4a3a',x-2,74-h-4,w+4,5);px(g,'#ffd890',x+4,74-h+8,5,5);px(g,'#ffd890',x+w-9,74-h+8,5,5)}
-   for(let i=0;i<5;i++){const x=100+i*11;px(g,'#ffffff',x,26-(i%2)*4,1,6);px(g,'#ffffff',x+1,20-(i%2)*4,1,6);px(g,'#ffffff',x,14-(i%2)*4,1,5)}
-   px(g,'#f2f2f2',62,18,18,14);px(g,'#c0392b',66,26,10,3);px(g,'#c0392b',67,20,1,5);px(g,'#c0392b',71,19,1,6);px(g,'#c0392b',75,20,1,5);
-   px(g,'#d8c098',0,74,160,22);px(g,'#c8b088',0,74,160,2);
-   fig(g,46,88,{hair:'#7a6e6a',gray:'#b0a8a4',hairStyle:'bob',glasses:true,shirt:'#c77b8f',skirt:'#6a5a7a'});
-   const h=fig(g,66,88,{hair:'#55555c',gray:'#a8a8b0',shirt:'#5b7db5',pants:'#8a7a5a',r:'out'});
-   px(g,'#9a6a3a',88,80,10,5);px(g,'#9a6a3a',96,77,5,5);px(g,'#6a4a2a',99,76,2,3);px(g,EYE,98,79,1,1);px(g,'#9a6a3a',86,79,3,2);
-   px(g,'#9a6a3a',89,85,2,3);px(g,'#9a6a3a',95,85,2,3);
-   for(let x=78;x<96;x+=2)px(g,'#c0392b',x,72+Math.round((x-78)/6),1,1);
- },
- 3:g=>{ // 受験の春に：桜の下で父と息子
-   sky(g,[150,210,255],[220,240,255]);cloud(g,60,10);
-   sakura(g,0,10,40);sakura(g,124,6,36);
-   px(g,'#8ccf6a',0,66,160,30);px(g,'#e8d8b8',40,80,80,16);
-   for(let i=0;i<14;i++)px(g,'#f6b6c8',(i*37+11)%160,(i*23+7)%64,2,2);
-   fig(g,66,90,{hair:'#222226',glasses:true,shirt:'#2f3d63',pants:'#2f3d63',tie:true});
-   const s=fig(g,88,90,{size:'teen',hair:'#1d1d22',hairStyle:'bangs',shirt:'#22222a',pants:'#22222a',buttons:true,r:'up'});
-   px(g,'#f2f2f2',91,46,10,8);px(g,'#c0392b',94,48,4,4);
-   sparkle(g,108,44);sparkle(g,50,40);
- },
- 4:g=>{ // 自分で選んだ処方：カメラを持って出かける
-   sky(g,[110,180,240],[200,230,250]);
-   for(const [x,w,h,c] of [[-10,70,40,'#7a8fb0'],[40,80,52,'#6a80a8'],[100,80,38,'#7a8fb0']]){for(let i=0;i<h;i++){const ww=Math.round(w*(i/h));px(g,c,x+w/2-ww/2,60-h+i,ww,1)}}
-   px(g,'#ffffff',76,10,8,3);px(g,'#ffffff',74,13,12,2);
-   px(g,'#5aa0d0',0,60,160,10);px(g,'#8cc8f0',10,63,30,1);px(g,'#8cc8f0',90,65,40,1);
-   px(g,'#7cc86a',0,70,160,26);
-   for(let i=0;i<12;i++){const x=(i*29+5)%160,y=74+(i*11)%18;px(g,['#ffd84a','#ff8fa8','#ffffff'][i%3],x,y,2,2)}
-   fig(g,60,90,{hair:'#3a2a22',hairStyle:'bangs',shirt:'#6b6f7a',pants:'#3a3f55',l:'cam',r:'cam'});
-   px(g,'#333',114,24,2,1);px(g,'#333',116,23,2,1);px(g,'#333',118,24,2,1);px(g,'#333',128,18,2,1);px(g,'#333',130,17,2,1);px(g,'#333',132,18,2,1);
-   sparkle(g,72,48,'#ffffff');
- },
- 5:g=>{ // 0時50分のアラーム：朝、仲間の待つ校門へ
-   sky(g,[255,210,150],[180,220,255]);px(g,'#ffe080',18,14,14,14);px(g,'#fff4c0',21,17,8,8);
-   px(g,'#e8e0d0',86,22,74,52);px(g,'#c8c0b0',86,22,74,4);for(let x=92;x<156;x+=12)for(let y=32;y<64;y+=14)px(g,'#8fc3e8',x,y,7,8);
-   px(g,'#f2f2f2',116,10,14,14);px(g,'#222',122,12,1,6);px(g,'#222',122,17,4,1);
-   px(g,'#8a8a8a',78,50,6,32);px(g,'#8a8a8a',152,50,6,32);
-   px(g,'#9a9a9a',0,74,160,22);px(g,'#b0b0b0',0,74,160,2);
-   fig(g,46,90,{size:'teen',hair:'#2a2622',hairStyle:'bangs',shirt:'#2a2f55',pants:'#2a2f55',collar:'#f2f2f2',r:'up'});
-   px(g,'#5a3a2a',36,64,6,9);
-   fig(g,108,90,{size:'teen',hair:'#1d1d22',shirt:'#2a2f55',pants:'#2a2f55',collar:'#f2f2f2',l:'up'});
-   fig(g,128,90,{size:'teen',hair:'#3a2a22',hairStyle:'bangs',shirt:'#2a2f55',pants:'#2a2f55',collar:'#f2f2f2'});
-   px(g,'#e07a2a',136,70,7,7);px(g,'#8a3a1a',139,70,1,7);px(g,'#8a3a1a',136,73,7,1);
- },
- 6:g=>{ // 来週の約束：夕暮れ、診察券を手にクリニックを出る
-   sky(g,[60,70,130],[255,170,120]);
-   for(let i=0;i<10;i++)px(g,'#fff8c0',(i*41+9)%150,(i*i*5+3)%24,1,1);
-   px(g,'#d8d0c0',96,26,64,48);px(g,'#b8b0a0',96,26,64,4);px(g,'#ffd890',104,36,10,9);px(g,'#ffd890',122,36,10,9);px(g,'#ffd890',140,36,10,9);px(g,'#6b5a4a',120,54,14,20);px(g,'#ffe8a0',122,56,10,16);
-   px(g,'#4a4a5a',30,30,2,44);px(g,'#4a4a5a',30,30,8,2);px(g,'#fff1a8',36,32,4,3);
-   px(g,'#7a7088',0,74,160,22);px(g,'#8a8098',0,74,160,2);
-   fig(g,74,90,{hair:'#3a2a3a',hairStyle:'bob',shirt:'#5a7a8a',pants:'#3a3a4a',r:'up'});fig(g,128,74,{hair:'#55505a',gray:'#a8a8b0',hairStyle:'bob',shirt:'#b49a7a',skirt:'#6a5a5a'});
-   px(g,'#f2f2f2',78,46,8,5);px(g,'#4a90d0',79,47,6,1);
-   sparkle(g,90,40);
- }};
-/* ===== ステータス ===== */
-function updateStatus(){
-  document.getElementById('stg').textContent=ST?lab(ST):'';
-  document.getElementById('hearts').textContent=S?'♥'.repeat(S.e)+'♡'.repeat(5-S.e):'';
-  document.getElementById('talk').innerHTML=S?'<span class="memo">メモ '+S.frags.length+'</span>':'';
-  draw();
-}
-function countTalk(t){
-  if(!t)return;
-  S.lastTalk=t;
-  if(t==='CT'){S.ct++;S.mood=S.e>=4?'happy':'neu';SFX.ct()}
-  else if(t==='ST'){S.st++;S.mood='neu'}
-  else if(t==='DIS'){S.dis++;S.mood='dis'}
-  else S.mood=S.e>=4?'happy':'neu';
-  updateStatus();
-}
-function grant(f){
-  if(!f)return;(Array.isArray(f)?f:[f]).forEach(id=>{
-    if(S.frags.includes(id))return;S.frags.push(id);
-    if(ST.data.frags[id].k!=='X'||!ST.data.decoys.includes(id)){flash('メモ「'+ST.data.frags[id].t+'」','#9ad0ff');beep(1568,0.05,'triangle',0.05)}
-  });updateStatus();
-}
-
-/* ===== 進行 ===== */
-const cmdEl=document.getElementById('cmd');
-function cmdHint(){cmdEl.innerHTML='<div class="hint">（メッセージをタップして進む）</div>'}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function goto(id){
-  if(id==='RET')id=S.ret;
-  if(id==='END_final')return ending(resolveEnd());
-  if(id.startsWith('END_'))return ending(id.slice(4));
-  if(id==='SUM')return startSum();
-  const node=ST.data.nodes[id];S.node=id;S.inStall=!!node.stall;
-  let src=node.lines;if(node.flip&&S.flags.collusion)src=node.flipLines;
-  const lines=src.map(l=>typeof l==='string'?{n:ST.name,t:l}:Object.assign({},l));
-  if(node.flip&&S.flags.collusion&&lines.length){const f0=lines[0];lines[0]=Object.assign({},f0,{fn:()=>{S.e=Math.max(0,S.e-2);SFX.down();flash('関わり ↓↓','#9ab0ff');updateStatus()}})}
-  const fp=lines.findIndex(l=>l.n===ST.name);
-  const hook=()=>{countTalk(node.talk);grant(node.frag)};
-  if(node.alt&&S.lastTalk!==node.butIf&&fp>=0)lines[fp]=Object.assign({},lines[fp],{t:node.alt});
-  if(fp>=0){const pf=lines[fp].fn;lines[fp].fn=pf?()=>{pf();hook()}:hook}else if(lines.length){const pf=lines[0].fn;lines[0].fn=pf?()=>{pf();hook()}:hook}
-  if(!lines.length){hook();showChoices(node);return}
-  play(lines,()=>{if(S.e<=0&&node.flip)return ending('door');showChoices(node)});
-}
-function showChoices(node){
-  cmdEl.innerHTML='';const list=document.createElement('div');list.className='list';
-  if(node.aff){const h=document.createElement('div');h.className='hint';h.textContent='〈是認にチャレンジ〉いちばん合う是認をえらぼう';list.appendChild(h)}
-  let order=shuffle(node.ch);
-  if(endsOf(ST.no).length===0){
-    let best;
-    if(node.aff){const has=hasKey(node.need);best=node.ch.find(c=>c.type===(has?'complex':'simple'))}
-    else best=node.ch.slice().sort((a,b)=>(b.e+(b.rt==='CT'?0.5:0))-(a.e+(a.rt==='CT'?0.5:0)))[0];
-    const rest=shuffle(node.ch.filter(c=>c!==best));const r=Math.random();const pos=r<0.1?0:r<0.55?1:2;
-    rest.splice(pos,0,best);order=rest;
-  }
-  order.forEach((c,i)=>{const b=document.createElement('button');b.className='btn';
-    b.innerHTML='<span class="num">'+'①②③'[i]+'</span> 「'+c.t+'」';b.onclick=()=>{SFX.sel();choose(c,node)};list.appendChild(b)});
-  cmdEl.appendChild(list);
-}
-function hasKey(k){return !k||S.frags.includes(k)||S.keys.includes(k)}
-function choose(c0,node){
-  let c=c0;
-  if(node.aff){
-    const has=hasKey(node.need);
-    if(c0.type==='complex')c=has?Object.assign({},c0,{ok:true}):Object.assign({},c0,{e:-1,resp:c0.respNo,rt:c0.rtNo||'NEU',note:c0.noteNo});
-    else if(c0.type==='simple')c=has?c0:Object.assign({},c0,{ok:true,e:1,resp:c0.respOk||c0.resp,rt:'CT',note:null});
-  }
-  if(c0.code==='AR'){S.ar=(S.ar||0)+1;if(S.lastAR||S.ar>=3){c=Object.assign({},c0,{e:-1,resp:['……バカにしてる？'],rt:'DIS',frag:null,note:AR_BAD,arBad:true});S.miss++}}
-  S.lastAR=c0.code==='AR';
-  if(c0.keyMin){if(S.e>=c0.keyMin){S.keys.push(c0.key)}else c=Object.assign({},c0,{resp:c0.respLow,rt:'NEU',frag:null,e:0})}
-  const before=S.e;S.e=Math.max(0,Math.min(ST.maxE||5,S.e+c.e));
-  if(c.next==='X')S.ret=c.ret;
-  if(c.flag)S.flags[c.flag]=true;
-  if(node.aff&&c.ok)S.affOK=true;
-  if(S.inStall&&(c.code==='SR'||c.code==='CR'||c.code==='CQ'))S.miss++;
-  let qhit=false;
-  if(!node.aff&&S.node!=='KEY'){
-    if(c.code==='OQ'||c.code==='CQ')S.q++;
-    if(c.code==='SR'||c.code==='CR'||c.code==='AR')S.r++;
-    S.turn++;
-    if(S.turn>=3&&S.q>S.r&&!S.qOver){S.qOver=true;qhit=true}
-    else if(S.q<=S.r)S.qOver=false;
-  }
-  S.log.push({t:c.t,code:c.code,rt:c.rt,note:c.note,e:c.e,stall:S.inStall,aff:!!node.aff,type:c.type,ok:!!c.ok,qover:qhit,toEnd:c.next.startsWith('END_')&&c.next!=='END_final'});
-  const msgs=[{n:'あなた',t:c.t}];
-  const fx=()=>{if(S.e>before){SFX.up();flash('関わり ↑','#ff9ac0')}else if(S.e<before){SFX.down();flash('関わり ↓','#9ab0ff')}countTalk(c.rt);grant(c.frag)};
-  c.resp.forEach((r,i)=>{const m=typeof r==='string'?{n:ST.name,t:r}:Object.assign({},r);if(i===0)m.fn=fx;msgs.push(m)});
-  if(!c.resp.length)msgs[0].fn=()=>{if(S.e>before)SFX.up()};
-  if(c.rt==='CT'&&ST.echo&&!c.next.startsWith('END_')&&c.next!=='SUM'){
-    const fire=ST.echo.pat[S.ctResp%ST.echo.pat.length];S.ctResp++;
-    if(fire){const line=ST.echo.lines[S.echoI%ST.echo.lines.length];S.echoI++;msgs.push({n:ST.name,t:line,fn:()=>countTalk('ST')})}
-  }
-  if(ST.test&&c.e>0&&!node.aff&&!c.next.startsWith('END_')&&c.next!=='SUM'&&c.next!=='X'){
-    S.testI=(S.testI||0);const fire=ST.test.pat[S.testI%ST.test.pat.length];
-    if(fire){const line=ST.test.lines[(S.testJ||0)%ST.test.lines.length];S.testJ=(S.testJ||0)+1;msgs.push({n:ST.name,t:line,fn:()=>{S.e=Math.max(0,S.e-1);SFX.down();flash('関わり ↓','#9ab0ff');countTalk('DIS')}})}
-    S.testI++;
-  }
-  if(qhit)msgs.push({n:ST.name,t:ST.qline,fn:()=>{S.e=Math.max(0,S.e-1);SFX.down();flash('関わり ↓','#9ab0ff');S.mood='neu';updateStatus()}});
-  play(msgs,()=>{
-    if(S.e<=0&&!c.next.startsWith('END_'))return ending('door');
-    goto(c.next);
-  });
-}
-function resolveEnd(){
-  const sc=S.sum?S.sum.score:0;
-  if(sc===4&&S.e>=(ST.trueE||5)&&S.affOK&&S.miss<=ST.missMax&&!S.flags.collusion)return 'TRUE';
-  if(sc>=3&&S.e>=(ST.goodE||4))return 'GOOD';
-  return 'normal';
-}
-
-/* ===== 最終問題：要約づくり ===== */
-const SLOTS=[
- {h:'① まず、受け止めたい迷い',tpl:a=>'「'+a+'」という思いもある。'},
- {h:'②「一方で」― 変わりたい理由',tpl:a=>'一方で、'+a+'。'},
- {h:'③「そして何より」― いちばん大切にしていること',tpl:a=>'そして何より、'+a+'。'}];
-function startSum(){
-  S.inStall=false;
-  const D=ST.data;const pool=S.frags.slice();
-  D.decoys.forEach(d=>{if(!pool.includes(d))pool.splice(Math.floor(Math.random()*(pool.length+1)),0,d)});
-  S.pool=pool;S.picks=[];
-  play([{t:'〈要約にチャレンジ〉ここまでの話を、要約にまとめよう。'},{t:'手帳のメモから、3つのことばを選んで、ひとつの要約を組み立てる。'}],()=>sumStep());
-}
-function draftText(){return S.picks.map((id,i)=>{const f=ST.data.frags[id];return SLOTS[i].tpl(f.sum||f.t)}).join('')}
-function sumStep(){
-  const i=S.picks.length,D=ST.data;
-  nameEl.textContent='要約（下書き）';textEl.textContent=S.picks.length?draftText():'（まだ空っぽだ）';curEl.style.display='none';
-  cmdEl.innerHTML='';
-  if(i<3){
-    const h=document.createElement('div');h.className='hint';h.innerHTML='<b style="color:#ffd84a">'+SLOTS[i].h+'</b>　に入れるメモは？';cmdEl.appendChild(h);
-    const list=document.createElement('div');list.className='list';
-    S.pool.filter(id=>!S.picks.includes(id)).forEach(id=>{const b=document.createElement('button');b.className='btn memo-btn';b.textContent='「'+D.frags[id].t+'」';
-      b.onclick=()=>{SFX.sel();S.picks.push(id);sumStep()};list.appendChild(b)});
-    const missing=Object.keys(D.frags).filter(k=>!S.pool.includes(k)).length;
-    if(missing){const m=document.createElement('div');m.className='hint';m.textContent='（聞き出せなかったメモが '+missing+' つある）';list.appendChild(m)}
-    if(i>0)list.appendChild(Object.assign(mk('ひとつもどす',()=>{SFX.sel();S.picks.pop();sumStep()}),{className:'btn back'}));
-    cmdEl.appendChild(list);
-  }else{
-    const list=document.createElement('div');list.className='list';
-    list.appendChild(mk('この要約を伝える',()=>{SFX.sel();deliverSum()}));
-    list.appendChild(Object.assign(mk('えらびなおす',()=>{SFX.sel();S.picks=[];sumStep()}),{className:'btn back'}));
-    cmdEl.appendChild(list);
-  }
-}
-function mk(l,fn){const b=document.createElement('button');b.className='btn';b.textContent=l;b.onclick=fn;return b}
-function deliverSum(){
-  const D=ST.data,k=S.picks.map(id=>D.frags[id].k);
-  let sc=0;if(k[0]==='ST')sc++;if(k[1]==='CT'||k[1]==='V')sc++;if(k[2]==='V')sc+=2;else if(k[2]==='CT')sc++;
-  if(k.includes('X'))sc=Math.min(sc,2);
-  S.sum={picks:S.picks.slice(),score:sc};
-  S.log.push({code:'SUM',score:sc,picks:S.picks.slice()});
-  const text=draftText()+'……そういうことでしょうか。';
-  const react=sc===4?D.sumReact[4]:sc===3?D.sumReact[3]:D.sumReact.lo;
-  const msgs=[{n:'あなた',t:text}];
-  react.forEach((r,i)=>msgs.push({n:ST.name,t:r,fn:i===0?()=>{countTalk(sc===4?'CT':'NEU');if(sc===4){S.e=Math.min(ST.maxE||5,S.e+1);SFX.up();flash('関わり ↑','#ff9ac0')}}:null}));
-  play(msgs,()=>goto('KEY'));
-}
-
-/* ===== エンディング ===== */
-function ending(k){
-  const E=ST.data.ends[k];S.end=k;S.firstTrue=k==='TRUE'&&!endsOf(ST.no).includes('TRUE');
-  const key='s'+ST.no;save.ends[key]=save.ends[key]||[];if(!save.ends[key].includes(k))save.ends[key].push(k);writeSave();
-  S.mood=k==='TRUE'||k==='GOOD'?'happy':E.kind==='BAD END'?'dis':'neu';updateStatus();
-  const lines=E.lines.map((l,i)=>i===E.lines.length-1?Object.assign({},l,{sfx:E.sfx}):l);
-  play(lines,()=>showReview());
-}
-function clip(t,n=32){return t.length>n?t.slice(0,n)+'…':t}
-function pickPraise(){
-  const D=ST.data,nm=ST.name+'さん';let best=null,bs=0;
-  S.log.forEach((l,i)=>{let sc=0;
-    if(l.code==='SUM')sc=l.score===4?9:0;
-    else if(l.aff)sc=l.ok?7:0;
-    else if(l.stall&&(l.code==='OQ'||l.code==='AR')&&l.e>0)sc=8;
-    else sc=({CR:5,SC:5,AR:5,OQ:4,SR:2})[l.code]||0;
-    if(l.code==='AR'&&l.e<0)sc=0;
-    if(sc&&l.rt==='CT')sc+=2;
-    if(sc&&sc+i*0.01>bs){bs=sc+i*0.01;best=l}});
-  if(!best)return '最後まで席を立たずに、'+nm+'と向き合いつづけました。うまくいかない面接から逃げなかったことも、大切な経験です。';
-  if(best.code==='SUM'){const [a,,c]=best.picks;return '要約で、まず「'+D.frags[a].t+'」という迷いを受け止め、最後に「'+D.frags[c].t+'」を置きました。'+nm+'がいちばん大切にしていることが、くっきり浮かび上がりました。'}
-  const q='「'+clip(best.t)+'」';
-  if(best.aff)return q+'という是認で、'+nm+'の強みを言葉にして返せました。';
-  if(best.stall)return '話が行き詰まった場面で、'+q+'と開かれた質問を投げかけ、面接を前に進めました。';
-  switch(best.code){
-    case 'CR':return q+'と、言葉の奥にある気持ちをくみ取ったことで、'+nm+'は「わかってもらえた」と感じられました。';
-    case 'SC':return q+'と、決めるのは本人だという姿勢を示したことで、'+nm+'との協働が生まれました。';
-    case 'OQ':return q+'という開かれた質問で、'+nm+'が自分の言葉で語る場をつくれました。';
-    default:return q+'と、相手の言葉をていねいに返したことで、話を聞いてもらえていると伝わりました。';
-  }
-}
-function sumAdvice(l){
-  const D=ST.data,f=l.picks.map(id=>D.frags[id]);
-  const bad=f.find(x=>x.k==='X');
-  if(bad)return '要約に入れた「'+bad.t+'」は、'+bad.why+'。要約には、本人自身のことばを選びましょう。';
-  if(f[0].k!=='ST')return '要約の最初には、本人の迷い（維持トーク）を置いて受け止めましょう。迷いを受け止めてもらえると、人は安心して「変わりたい」側を語れます。';
-  if(f[2].k==='ST'||f[1].k==='ST')return '要約の後半に維持トークを置くと、本人は最後に聞いた迷いの側に応えます。後半には、変わりたい理由と価値を置きましょう。';
-  const hasV=S.frags.some(id=>D.frags[id].k==='V');
-  if(!hasV)return '「そして何より」に置ける、本人がいちばん大切にしていること（価値）を、この面接ではまだ聞き出せていませんでした。開かれた質問や複雑な聞き返しで、価値に近づいてみましょう。';
-  return '「そして何より」には、本人がいちばん大切にしていること（価値）を置くと、変わる理由がはっきりします。';
-}
-function pickAdvice(){
-  const E=ST.data.ends[S.end];const W={PE:8,RR:8,SG:8,CL:8,AD:7,RU:6,CQ:1};let worst=null,ws=0;
-  const bad=!(S.end==='TRUE'||S.end==='GOOD');
-  S.log.forEach((l,i)=>{let sc=0;
-    if(l.code==='SUM')sc=l.score<4?7:0;
-    else if(l.aff)sc=l.ok?0:(l.e<0?6:5);
-    else if(l.stall&&(l.code==='SR'||l.code==='CR'||l.code==='CQ'))sc=6;
-    else if(l.code==='AR'&&l.e<0)sc=7;
-    else sc=W[l.code]||0;
-    if(l.qover)sc=Math.max(sc,6);
-    if(sc&&l.rt==='DIS')sc+=3;
-    if(l.toEnd&&bad)sc+=8;
-    if(sc&&sc+i*0.01>ws){ws=sc+i*0.01;worst=l}});
-  if(!worst||ws<2){
-    if(S.end==='TRUE')return 'このステージは見事でした。ほかのエンディングもさがしてみると、ほかの選択肢がなぜうまくいかないのかが見えてきます。';
-    return E.point;
-  }
-  if(worst.code==='SUM')return sumAdvice(worst);
-  const q='「'+clip(worst.t)+'」';
-  if(worst.qover&&!(W[worst.code]>=7))return q+'で、質問の数が聞き返しを上回りました。質問が続くと、相手は「答える人」になります。質問のあとは、聞き返しで受け止めましょう。';
-  if(worst.note)return q+' ― '+worst.note;
-  if(worst.stall)return q+' ― '+STALL;
-  if(['PE','RR','AD','SG','RU','CL'].includes(worst.code))return q+'は、MIに一致しない応答でした。相手の言葉を聞き返して受け止めるところから始めましょう。';
-  if(worst.code==='CQ')return q+'のような閉じた質問は、相手を「答える人」にしがちです。開かれた質問や聞き返しに置きかえると、話が広がります。';
-  return E.point;
-}
-function showReview(){
-  const p=pickPraise(),a=pickAdvice();
-  save.last=save.last||{};save.last['s'+ST.no+'_'+S.end]={p,a};writeSave();
-  S.cur={k:S.end,p,a};renderReview(S.end,p,a,false);
-}
-function endClass(k){return k==='TRUE'?'t':k==='GOOD'?'g':k==='normal'?'n':'b'}
-function endingRow(cur){
-  const got=endsOf(ST.no);
-  const OR=ST.order||ORDER;let h='<h3 style="margin:14px 0 6px">このステージのエンディング '+got.length+' / '+OR.length+'</h3><div class="endrow">';
-  OR.forEach(k=>{const E=ST.data.ends[k];
-    if(got.includes(k))h+='<button class="ec '+endClass(k)+(k===cur?' cur':'')+'" data-end="'+k+'"><small>'+E.kind+'</small>「'+E.name+'」</button>';
-    else h+='<div class="ec lock"><small>？？？</small>まだ見ていない</div>'});
-  return h+'</div><p class="pleg">達成したエンディングをタップすると、そのときの結果を見られます</p>';
-}
-function renderReview(k,p,a,past){
-  const E=ST.data.ends[k],got=endsOf(ST.no);
-  let h=past?'<p class="pleg" style="margin-top:0">これまでに達成したエンディング</p>':'';
-  h+='<div class="endkind">'+lab(ST)+'「'+ST.theme+'」　'+E.kind+'</div><div class="endname">「'+E.name+'」</div>';
-  h+='<canvas id="endcv" width="160" height="96"></canvas>';
-  if(p===undefined)h+='<p class="note">このエンディングの結果は記録されていません。もう一度たどり着くと、ここに表示されます。</p>';
-  else{h+='<div class="box good"><div class="bh">よかったところ</div><p>'+p+'</p></div>';
-    h+='<div class="box tip"><div class="bh">つぎへのヒント</div><p>'+a+'</p></div>'}
-  if(past){h+='<div class="list" style="margin-top:6px"><button class="btn back" id="backCur" style="font-size:18px">もどる（今回の結果へ）</button><button class="btn back" id="toTitle">タイトルにもどる</button></div>'}
+function panel(lines){ctx.fillStyle='rgba(12,20,56,.86)';rr(30,210,420,200,16);ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.stroke();ctx.textAlign='center';
+  lines.forEach(([t,f,c],i)=>{ctx.font=f+'px '+FONT;ctx.fillStyle=c;ctx.fillText(t,240,262+i*46)})}
+function draw(){
+  const d=g?g.dist:0;
+  let shake=0;if(g&&g.stun>2)shake=(Math.random()-.5)*10;
+  ctx.save();ctx.translate(shake,0);
+  scenery(d);
+  if(!g){rider(240,PYS,.2,0,.27);ctx.restore();return}
+  const list=[];
+  for(const t of g.trees){const z0=t.y-(d%11200),z=z0<-300?z0+11200:z0;if(z>-300&&z<ZMAX)list.push({z,f:()=>{const p=prj(t.x,z);conifer(p.x,p.y,p.s*1.9*t.s)}})}
+  for(let k=0;k<20;k++){const z=k*240-(d%240);if(z>2400)break;for(const x of [-285,285])list.push({z,f:()=>{const p=prj(x,z);pole(p.x,p.y,p.s)}})}
+  for(const it of g.items){if(it.done)continue;const z=it.y-d;if(z<1700)list.push({z,f:()=>{ctx.globalAlpha=Math.max(0,Math.min(1,(1700-z)/350));bubble(it,z);ctx.globalAlpha=1}})}
+  const sz=g.summit-d;if(g.phase==='up'&&sz<ZMAX&&sz>-200)list.push({z:sz,f:()=>banner(sz,'山頂　決断','#1f5fc8')});
+  const fz=g.finish-d;if(fz<ZMAX&&fz>-200)list.push({z:fz,f:()=>banner(fz,'GOAL','#c7321d')});
+  list.sort((a,b)=>b.z-a.z).forEach(o=>o.f());
+  const sx=240+g.px,t=Math.max(0,Math.min(1,g.ang/1.35)),down=g.phase!=='up';
+  if(down&&g.lv>=4&&g.cd<=0&&g.stun<=0&&mode==='play'&&g.phase==='down'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;for(let i=0;i<(g.lv-3)*5;i++){const a=Math.random()*Math.PI*2,r0=200+Math.random()*120,cx=240,cy=HOR+40;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0*.8);ctx.lineTo(cx+Math.cos(a)*(r0+60),cy+Math.sin(a)*(r0+60)*.8);ctx.stroke()}}
+  if(g.stun>0){const k=2.5-g.stun;ctx.save();ctx.translate(sx+(g.px<=0?-1:1)*Math.min(90,k*150),PYS-Math.sin(Math.min(k,1)*Math.PI)*40);ctx.rotate(k*5);if(down)rider(0,0,.5,0,k*3);else hiker(0,0,k*4);ctx.restore();
+    for(let i=0;i<14;i++){ctx.fillStyle='rgba(255,255,255,'+Math.max(0,.9-k*.3)+')';ctx.beginPath();ctx.arc(sx+Math.cos(i*.9)*40*(1+k),PYS+20+Math.sin(i*1.7)*18*(1+k),6+i%3*3,0,7);ctx.fill()}}
+  else if(!down){hiker(sx,PYS,g.walk)}
   else{
-    h+=endingRow(k);
-    const nextSt=STAGES.find(s=>s.no===ST.no+1);
-    if(nextSt&&!save.all&&k==='TRUE'&&S.firstTrue)h+='<p class="note" style="color:#ffd84a;text-align:center">'+lab(nextSt)+'「'+nextSt.theme+'」が ひらいた！</p>';
-    if(ST.no<=5&&allComplete()&&!save.secretShown){save.secretShown=true;writeSave();h+='<p class="note" style="color:#ff9ac0;text-align:center">すべてのエンディングを見た！<br>裏ステージが ひらいた……</p>'}
-    h+='<div class="list" style="margin-top:6px">';
-    if(nextSt&&unlocked(nextSt.no))h+='<button class="btn" id="goNext" style="font-size:18px">つぎのステージへ</button>';
-    h+='<button class="btn" id="again">もういちど あそぶ</button><button class="btn back" id="toSel">ステージをえらぶ</button><button class="btn back" id="toTitle">タイトルにもどる</button></div>';
-  }
-  document.getElementById('revInner').innerHTML=h;show('review');drawEnd(k);
-  document.getElementById('toTitle').onclick=()=>{SFX.sel();hide('review');titleScreen()};
-  if(past){document.getElementById('backCur').onclick=()=>{SFX.sel();renderReview(S.cur.k,S.cur.p,S.cur.a,false)};return}
-  document.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{const kk=b.dataset.end;if(kk===k)return;SFX.sel();const r=(save.last||{})['s'+ST.no+'_'+kk]||{};renderReview(kk,r.p,r.a,true)});
-  const nextSt=STAGES.find(s=>s.no===ST.no+1);
-  const gn=document.getElementById('goNext');if(gn)gn.onclick=()=>{SFX.sel();hide('review');startStage(nextSt.no)};
-  document.getElementById('again').onclick=()=>{SFX.sel();hide('review');startStage(ST.no)};
-  document.getElementById('toSel').onclick=()=>{SFX.sel();hide('review');stageSelect()};
+    if(g.cd<=0&&mode==='play'&&g.phase==='down'){ctx.fillStyle='rgba(255,255,255,.85)';const n=t<.5?10:6;for(let i=0;i<n;i++){const ox=t<.5?(Math.random()-.5)*130:(Math.random()-.5)*30,oy=t<.5?30+Math.random()*14:40+Math.random()*30;ctx.beginPath();ctx.arc(sx+ox,PYS+oy,2+Math.random()*3,0,7);ctx.fill()}}
+    rider(sx,PYS,t,(LX[g.lane]-g.px)*.004,g.ang)}
+  for(const f of g.fl){ctx.globalAlpha=Math.min(1,f.a);ctx.font='800 '+(f.big?26:22)+'px '+FONT;ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(f.txt,240,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,240,f.y);ctx.globalAlpha=1}
+  ctx.restore();
+  // HUD
+  ctx.fillStyle='rgba(12,20,56,.72)';ctx.fillRect(0,0,W,46);
+  ctx.fillStyle=g.phase==='up'?'#5fb4e8':g.phase==='summit'?'#ffd23f':'#ff9d1f';rr(8,11,46,25,6);ctx.fill();
+  ctx.fillStyle='#101a44';ctx.font='800 14px '+FONT;ctx.textAlign='center';ctx.fillText(g.phase==='up'?'登り':g.phase==='summit'?'山頂':'下り',31,29);
+  ctx.font='700 18px '+FONT;ctx.textAlign='left';ctx.fillStyle='#ffd23f';ctx.fillText('TIME '+g.t.toFixed(2),62,30);
+  ctx.fillStyle='#c9d4ff';ctx.font='700 12px '+FONT;ctx.fillText('SPEED',300,29);
+  for(let i=1;i<=6;i++){ctx.fillStyle=i<=g.lv?(i>=5?'#e8452c':'#ffb13b'):'rgba(255,255,255,.18)';ctx.fillRect(342+i*16,30-i*3.5,12,i*3.5+2)}
+  sideMap();
+  if(g.streak===1&&g.stun<=0&&mode==='play'&&Math.floor(g.t*4)%2===0){ctx.fillStyle='rgba(232,69,44,.92)';ctx.fillRect(0,114,W,32);ctx.fillStyle='#fff';ctx.font='700 16px '+FONT;ctx.textAlign='center';ctx.fillText('注意！ 次に立て直せないとコースアウト',240,136)}
+  if(g.phase==='summit'){const st=STAGES[stIdx];panel([['山頂に到着！ 決断のとき','800 28','#ffd23f'],[st.top,'700 19','#fff'],['準備CT ×'+g.climbD+'　→　下りの初速 Lv.'+g.lv0,'700 18','#a9d8f5'],['ここからは実行CTで加速！','700 17','#ffb13b']])}
+  if(g.cd>0){ctx.fillStyle='rgba(16,26,68,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffd23f';ctx.font='800 72px '+FONT;ctx.textAlign='center';ctx.fillText(String(Math.ceil(g.cd)),240,330);ctx.font='700 18px '+FONT;ctx.fillStyle='#fff';ctx.fillText('クライアントの言葉を聞き分けよう！',240,380)}
 }
-function show(id){const o=document.getElementById(id);o.classList.add('show');o.scrollTop=0}
-function hide(id){document.getElementById(id).classList.remove('show')}
 
-/* ===== タイトル・ステージ選択 ===== */
-function drawTitle(){
-  const cv=document.getElementById('titlecv');if(!cv)return;const g=cv.getContext('2d');
-  sky(g,[30,40,90],[120,90,150]);
-  for(let i=0;i<26;i++)px(g,i%5?'#c8d0ff':'#fff8b0',(i*97+13)%157,(i*i*7+i*61+5)%44,1,1);
-  px(g,'#fff1a8',130,8,10,10);px(g,'#30285a',134,6,8,8);
-  px(g,'#3a3260',0,70,160,26);px(g,'#4a4270',0,70,160,2);
-  px(g,'#6b4a2a',70,74,20,3);px(g,'#4a3020',72,77,2,10);px(g,'#4a3020',86,77,2,10);
-  fig(g,50,90,{hair:'#2a2622',shirt:'#f2f2f2',pants:'#4a4a5a',collar:'#9ad0ff'});
-  fig(g,110,90,{hair:'#55555c',gray:'#a8a8b0',mustache:true,shirt:'#4f6b52',pants:'#5a5a6a'});
-  const bub=(x,y,w,fn)=>{px(g,'#ffffff',x,y,w,12);px(g,'#ffffff',x+2,y-1,w-4,14);fn()};
-  bub(30,30,22,()=>{px(g,'#4a90d0',35,35,2,2);px(g,'#4a90d0',40,35,2,2);px(g,'#4a90d0',45,35,2,2)});
-  px(g,'#ffffff',44,43,3,3);
-  bub(104,26,22,()=>{px(g,'#ff7aa8',110,29,3,3);px(g,'#ff7aa8',115,29,3,3);px(g,'#ff7aa8',109,31,10,3);px(g,'#ff7aa8',111,34,6,2);px(g,'#ff7aa8',113,36,2,1)});
-  px(g,'#ffffff',110,39,3,3);
-  for(const [x,y] of [[80,30],[24,58],[140,52]])sparkle(g,x,y);
+/* ---------- 画面 ---------- */
+function fmt(t){return t==null?'—':t.toFixed(2)+'秒'}
+function renderTitle(){
+  $('difs').innerHTML=Object.keys(DIFF).map(k=>`<button data-diff="${k}" aria-pressed="${k===diff}">${esc(DIFF[k].name)}</button>`).join('');
+  $('stageList').innerHTML=STAGES.map((s,i)=>`<button class="st" data-i="${i}">${esc(s.name)}<small>目標：${esc(s.goal)}　ベスト ${esc(fmt(best(s.id)))}</small></button>`).join('');
+  showOv('ovTitle');mode='title';g=null;setHor(200);
 }
-function titleScreen(){
-  let h='<canvas id="titlecv" width="160" height="96"></canvas><h1>MIクエスト</h1><p class="sub">動機づけ面接 三択アドベンチャー</p>';
-  h+='<div class="list menu"><button class="btn" id="mStart">ゲームをはじめる</button><button class="btn" id="mSelect">ステージを選ぶ</button><button class="btn" id="mReset">データをリセットする</button><button class="btn" id="mHow">ゲームの遊び方</button></div>';
-  h+='<p class="disclaimer">登場人物はすべて架空です。音が鳴ります。</p>';
-  document.getElementById('titleInner').innerHTML=h;show('title');drawTitle();
-  document.getElementById('mStart').onclick=()=>{initAudio();SFX.sel();startStage(1)};
-  document.getElementById('mSelect').onclick=()=>{initAudio();SFX.sel();stageSelect()};
-  document.getElementById('mHow').onclick=()=>{initAudio();SFX.sel();howTo()};
-  document.getElementById('mReset').onclick=()=>{initAudio();SFX.sel();confirmBox('見たエンディングと結果の記録を、すべてのステージで消します。<br>よろしいですか？',()=>{save={ends:{},all:false,last:{}};writeSave();titleScreen()},titleScreen)};
+function renderIntro(i){
+  const s=STAGES[i],D=DIFF[diff];stIdx=i;mode='intro';
+  $('ovIntro').innerHTML=`<h2>${esc(s.name)}</h2>
+    <div class="card"><p style="margin:0">${esc(s.who)}</p><p class="sub" style="margin:4px 0 0;font-size:14px">${esc(s.info)}</p></div>
+    <p class="sub" style="font-size:14px;margin-bottom:0">いまの両価性</p>
+    <div class="quote">「${esc(s.amb)}」</div>
+    <p>対象行動：<b style="color:var(--gold)">${esc(s.goal)}</b>　<span class="sub" style="font-size:14px">難易度：${esc(D.name)}</span></p>
+    <div class="flow"><div><b style="color:#5fb4e8">引き出す</b>登り：準備CTで<br>登る力アップ</div><div><b style="color:var(--gold)">決断</b>山頂：準備CTの<br>数で初速が決まる</div><div><b style="color:#ff9d1f">計画する</b>下り：実行CTで加速<br>C・A・Tでターボ</div></div>
+    <p class="sub" style="font-size:14px">維持トークを拾うと減速。2回続けて拾うとコースアウト。${D.hint?'看板の枠の色がヒントになります。':''}</p>
+    <div class="row"><button class="go" id="goBtn">スタート</button><button class="ghost" data-back>ステージ選択</button></div>`;
+  showOv('ovIntro');$('goBtn').focus({preventScroll:true});
 }
-function howTo(){
-  const sec=(t,b)=>'<h3>'+t+'</h3>'+b;
-  const li=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
-  let h='<h2 style="text-align:center;margin-top:8px">ゲームの遊び方</h2><div class="howto">';
-  h+=sec('面接の進め方','<p>患者さんの話を聞きながら、面接者の応答を三択から選びます。とちゅうに「是認にチャレンジ」、最後に「要約にチャレンジ」があります。最後に「これからどうしたいか」をたずねると、面接が終わります。</p>');
-  h+=sec('関わり（♥）','<p>選んだ応答によって、患者さんとの関わりが上がったり下がったりします。0になると、面接はそこで途切れてしまいます。</p>');
-  h+=sec('MI一致の応答',li(['<b>単純な聞き返し</b>：相手の言葉をほぼそのまま返す。安全だが、関わりは上がらず、話も深まりにくい','<b>複雑な聞き返し</b>：言葉の奥にある気持ちや意味をくみ取って返す','<b>開かれた質問</b>：相手が自分の言葉で語れる質問','<b>協働・自律性の尊重</b>：決めるのは本人だという姿勢を示す、許可を得てから伝える','<b>増幅した聞き返し</b>：維持トークを少し大げさにして返す（一部のステージ）。相手が反対側に揺れることがあるが、重ねると皮肉に聞こえる']));
-  h+=sec('中立の応答',li(['<b>閉じた質問</b>：「はい・いいえ」や短い答えで終わる質問。関わりは下がらないが、話は広がりにくい']));
-  h+=sec('MI不一致の応答（関わりが下がる）','<p>説得する、警告する、家族の側に立つ、「〜すべき」と説く、気休めを言う、反論する、許可なく助言・提案・情報提供をする、締めくくりで結論を急ぐ――といった応答は、どれもMI不一致です。選ぶと関わりが下がります。</p>');
-  h+=sec('質問と聞き返しのバランス','<p>質問（開かれた・閉じた）の数が、聞き返しの数を上回ると、関わりが下がります（3手目から判定）。質問のあとは、聞き返しで受け止めましょう。</p>');
-  h+=sec('行き詰まり','<p>話が同じところを回りはじめたら、聞き返しを重ねても前に進みません。視点を変える開かれた質問が必要です。</p>');
-  h+=sec('手帳のメモ','<p>患者さんの大事なことばは、手帳に自動でメモされます。うまく聞き出せたときにしか手に入らないメモもあります。</p>');
-  h+=sec('是認にチャレンジ','<p>是認で大切なのは、主語を「あなたは」にして、本人の努力や強みを本人に返すことです。</p>'+li(['<b>称賛</b>：主語は面接者。「（私は）〜と思います」と、面接者の評価を伝える','<b>単純な是認</b>：主語は「あなたは」。本人の努力・行為・意図を認める','<b>複雑な是認</b>：主語は「あなたは」。本人の変わらない強みや人柄を言葉にする'])+'<p>いちばん深く届くのは複雑な是認です。ただし、その根拠になる話をまだ聞き出せていないときに選ぶと、空振りして関わりが下がります。そのときは単純な是認の方が安全です。</p>');
-  h+=sec('要約にチャレンジ','<p>手帳のメモから3つを選んで、要約を組み立てます。</p>'+li(['① まず受け止めたい迷い（維持トーク）','②「一方で」― 変わりたい理由（チェンジトーク）','③「そして何より」― いちばん大切にしていること（価値）'])+'<p>メモには、検査値や家族の考えなど、本人の動機ではないものも混ざっています。</p>');
-  h+=sec('維持トーク','<p>ステージ3からは、チェンジトークを拾っても、患者さんは維持トークを付け足します。あせらずに聞き続けましょう。</p>');
-  h+=sec('エンディング','<p>各ステージに5つのエンディングがあります。要約を正しく組み立て、関わりが♥5で、是認が合っていて、行き詰まりでのミスが少ないとTRUE ENDになります。要約がほぼ正しく、関わりが♥4以上ならGOOD ENDです。TRUE ENDを見ると、つぎのステージを選べるようになります。すべてのエンディングを見ると……？</p>');
-  h+='</div><div class="list"><button class="btn back" id="howBack">タイトルにもどる</button></div>';
-  document.getElementById('titleInner').innerHTML=h;show('title');document.getElementById('title').scrollTop=0;
-  document.getElementById('howBack').onclick=()=>{SFX.sel();titleScreen()};
+function finish(){
+  mode='result';SE.goal();const s=STAGES[stIdx],D=DIFF[diff],t=+g.t.toFixed(2),prev=best(s.id),nb=prev==null||t<prev;if(nb)store.set(bestKey(s.id),String(t));
+  const all=RIVALS.map(r=>({n:r[0],t:+(r[1]/D.sp).toFixed(2)})).concat([{n:'あなた',t,me:1}]).sort((a,b)=>a.t-b.t);
+  const pos=all.findIndex(a=>a.me)+1;
+  const cnt=k=>g.log.filter(i=>i.t===k).length,dn=g.log.filter(i=>i.ph==='down');
+  const nC=cnt('C'),nDd=dn.filter(i=>i.t==='D').length,nDu=cnt('D')-nDd;
+  const msg=pos===1?'優勝！ 準備CTを引き出して登り、実行CTで計画へ。山の流れを見事につかみました。':
+    nDd>nC?'下りで準備CTを多く拾っています。「〜したい」「〜できそう」は登りの言葉。下りで効くのは「やります」「もう始めた」です。':
+    nDu<4?'登りでもっと準備CTを集めると、下りの初速が上がります。願望・能力・理由・必要を探そう。':
+    cnt('S')>=3?'維持トークに引っぱられました。「変わらない理由」を語る言葉を見分けよう。':'あと一歩。下りではC・A・Tの3種類をそろえてターボを狙おう。';
+  const rows=g.log.map(it=>`<li><span class="tag ${TAGC[it.t]}">${esc(TYPE[it.t]+(it.sub?'・'+SUB[it.t][it.sub]:''))}</span>${esc(it.text)}</li>`).join('');
+  $('ovResult').innerHTML=`<h2>${esc(s.name)}　ゴール！</h2>
+    <div class="big">${esc(t.toFixed(2))}秒</div>
+    <p class="sub">${pos}位 / ${all.length}人（${esc(D.name)}）${nb?'　ベスト更新！':'　ベスト '+esc(fmt(prev))}</p>
+    <table>${all.map((a,i)=>`<tr class="${a.me?'me':''}"><td>${i+1}位</td><td>${esc(a.n)}</td><td class="n">${esc(a.t.toFixed(2))}秒</td></tr>`).join('')}</table>
+    <p style="font-size:14px;line-height:2"><span class="tag tD">登りの準備CT ${nDu}</span> <span class="tag tC">実行CT ${nC}</span> <span class="tag tS">維持 ${cnt('S')}</span> <span class="tag tM">ターボ ${g.turbo}</span> <span class="tag tX">転倒 ${g.crash}</span><br><span class="sub">取り逃したチェンジトーク：${g.miss}</span></p>
+    <div class="card" style="font-size:14px">${esc(msg)}</div>
+    <p class="sub" style="font-size:14px;margin-bottom:4px">拾った言葉のふりかえり</p>
+    <ul class="log">${rows||'<li>なし</li>'}</ul>
+    <div class="row"><button class="go" data-retry>もう一度</button>${stIdx<STAGES.length-1?'<button class="ghost" data-next>次のステージ</button>':''}<button class="ghost" data-back>ステージ選択</button></div>`;
+  showOv('ovResult');
 }
-function stageSelect(){
-  let h='<h2 style="text-align:center;margin-top:8px">ステージを選ぶ</h2><div class="stlist">';
-  STAGES.forEach(s=>{const ok=unlocked(s.no),has=endsOf(s.no).length>0;if(s.hidden&&!ok)return;
-    h+='<div class="strow'+(ok?'':' locked')+'"><button class="stgo" data-st="'+s.no+'"'+(ok?'':' disabled')+'><span class="no">'+lab(s)+'</span><span class="th">'+(ok?s.theme:'？？？')+'</span></button>'+
-      (ok&&has?'<button class="streset" data-rs="'+s.no+'">リセット</button>':'')+'</div>'});
-  h+='</div><p class="pleg">前のステージでTRUE ENDを見ると、つぎのステージを選べるようになります</p>';
-  h+='<div class="list"><button class="btn back" id="selBack">タイトルにもどる</button></div>';
-  if(!save.all)h+='<button class="tiny" id="openAll">（講師用）すべてのステージをひらく</button>';
-  document.getElementById('titleInner').innerHTML=h;show('title');
-  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{initAudio();startStage(+b.dataset.st)});
-  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{SFX.sel();const no=+b.dataset.rs;
-    confirmBox(lab(STAGES[no-1])+'「'+STAGES[no-1].theme+'」で見たエンディングと結果の記録を消します。<br>よろしいですか？',()=>{delete save.ends['s'+no];if(save.last)Object.keys(save.last).forEach(k=>{if(k.startsWith('s'+no+'_'))delete save.last[k]});writeSave();stageSelect()},stageSelect)});
-  document.getElementById('selBack').onclick=()=>{SFX.sel();titleScreen()};
-  const oa=document.getElementById('openAll');if(oa)oa.onclick=()=>{save.all=true;writeSave();stageSelect()};
+
+/* ---------- 入力とループ ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.diff){diff=b.dataset.diff;store.set('ctdh-diff',diff);renderTitle()}
+  else if(b.dataset.i!=null){auInit();renderIntro(+b.dataset.i)}
+  else if(b.id==='goBtn'||b.hasAttribute('data-retry'))startStage(stIdx);
+  else if(b.hasAttribute('data-next'))renderIntro(stIdx+1);
+  else if(b.hasAttribute('data-back'))renderTitle();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='a'){move(-1);if(mode==='play')e.preventDefault()}
+  if(e.key==='ArrowRight'||e.key==='d'){move(1);if(mode==='play')e.preventDefault()}
+});
+$('bL').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});
+$('bR').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();move(e.clientX-r.left<r.width/2?-1:1)});
+let capOn=false;try{capOn=matchMedia('(max-width:600px)').matches}catch(e){}
+const capEl=$('cap'),capBtn=$('capBtn');let capKey='';
+function setCap(v){capOn=v;capEl.classList.toggle('on',v);capBtn.textContent='文字ガイド：'+(v?'ON':'OFF');capBtn.setAttribute('aria-pressed',String(v));capKey=''}
+capBtn.addEventListener('click',()=>setCap(!capOn));setCap(capOn);
+function updCap(){if(!capOn)return;const cells=capEl.children;
+  if(!g||mode!=='play'){if(capKey!=='x'){capKey='x';for(const c of cells){c.textContent='';c.className='empty'}}return}
+  let ry=Infinity;for(const it of g.items)if(!it.done&&it.y<ry)ry=it.y;
+  const key=ry+'|'+laneOf(g.px)+'|'+(g.stun>0);if(key===capKey)return;capKey=key;
+  for(let i=0;i<3;i++){const it=g.items.find(x=>!x.done&&x.y===ry&&x.lane===i),c=cells[i];c.textContent=it?it.text:'（なし）';c.className=(it?'':'empty')+(i===laneOf(g.px)&&g.stun<=0?' me':'')}}
+function loop(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(mode==='play')step(dt);draw();updCap();requestAnimationFrame(loop)}
+window.addEventListener('blur',()=>{if(AU.c)AU.c.suspend().catch(()=>{})});
+window.addEventListener('focus',()=>{if(AU.c)AU.c.resume().catch(()=>{})});
+renderTitle();
+(document.fonts?Promise.all(['700 14px "M PLUS Rounded 1c"','800 24px "M PLUS Rounded 1c"'].map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{}).finally(()=>requestAnimationFrame(loop));
 }
-function confirmBox(msg,yes,no){
-  document.getElementById('titleInner').innerHTML='<h2 style="text-align:center;margin-top:16px">データのリセット</h2><p class="note" style="text-align:center">'+msg+'</p><div class="list"><button class="btn" id="cfYes">リセットする</button><button class="btn back" id="cfNo">やめる</button></div>';
-  show('title');
-  document.getElementById('cfYes').onclick=()=>{SFX.down();yes()};
-  document.getElementById('cfNo').onclick=()=>{SFX.sel();no()};
-}
-function startStage(no){
-  ST=STAGES.find(s=>s.no===no);S=newState();hide('title');updateStatus();SFX.stage();
-  textEl.textContent='';nameEl.textContent='';
-  play([{t:lab(ST)+'　「'+ST.theme+'」　難易度 '+'★'.repeat(ST.diff)+'☆'.repeat(5-ST.diff)},...ST.intro.map(t=>({t}))],()=>goto(ST.start));
-}
-loadSave();
-ST=STAGES[0];S=null;updateStatus();cmdEl.innerHTML='';titleScreen();
 </script>
 </body>
 </html>
